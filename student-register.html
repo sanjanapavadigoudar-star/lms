@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f9ff;
+            text-align: center;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+        }
+
+        .register-box {
+            background: white;
+            width: 350px;
+            max-width: 85%;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px #0000001a;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        a {
+            display: block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        #message {
+            color: #c62828;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Student Registration</h1>
+        <p>Create your learning platform account</p>
+    </header>
+
+    <div class="register-box">
+        <h2>Create Account</h2>
+
+        <form id="registerForm">
+
+            <input type="text" id="fullName"
+                placeholder="Enter Full Name"
+                maxlength="100" required>
+
+            <input type="email" id="email"
+                placeholder="Enter Email Address"
+                required>
+
+            <input type="text" id="username"
+                placeholder="Create Username"
+                maxlength="50" required>
+
+            <input type="password" id="password"
+                placeholder="Create Password"
+                minlength="8" required>
+
+            <input type="password" id="confirmPassword"
+                placeholder="Confirm Password"
+                minlength="8" required>
+
+            <p id="message" role="alert"></p>
+
+            <button type="submit" id="registerButton">
+                Register
+            </button>
+
+        </form>
+
+        <a href="/student-login.html">Already have an account? Login</a>
+        <a href="/">Back to Home</a>
+    </div>
+
+    <script>
+        const form = document.getElementById("registerForm");
+        const message = document.getElementById("message");
+        const button = document.getElementById("registerButton");
+
+        const API_URL = "http://127.0.0.1:5000";
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const fullName = document.getElementById("fullName").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            if (password !== confirmPassword) {
+                message.style.color = "#c62828";
+                message.textContent = "Passwords do not match.";
+                return;
+            }
+
+            button.disabled = true;
+            message.style.color = "#333";
+            message.textContent = "Creating your account...";
+
+            try {
+                const response = await fetch(API_URL + "/register", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        email: email,
+                        username: username,
+                        password: password,
+                        role: "student"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    message.style.color = "green";
+                    message.textContent = "Registration successful!";
+
+                    form.reset();
+
+                    setTimeout(function() {
+                        window.location.href =
+                            "http://127.0.0.1:5000/student-login.html";
+                    }, 1500);
+
+                } else {
+                    message.style.color = "#c62828";
+                    message.textContent =
+                        data.error || "Registration failed.";
+                }
+
+            } catch (error) {
+                message.style.color = "#c62828";
+                message.textContent =
+                    "Cannot connect to the server. Please start Flask.";
+                console.error(error);
+
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

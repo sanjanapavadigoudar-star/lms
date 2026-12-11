@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subjects</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f9ff;
+            text-align: center;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .container {
+            padding: 35px 20px;
+        }
+
+        .subject-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .subject-card {
+            background: white;
+            width: 200px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .subject-card h2 {
+            margin-top: 0;
+        }
+
+        .subject-card button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .subject-card button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        footer {
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📚 Subjects</h1>
+        <p id="className">Choose a subject and start learning 🌱</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Choose Your Subject</h2>
+
+        <div class="subject-container">
+
+            <div class="subject-card">
+                <h2>📖 Kannada</h2>
+                <p>Learn Kannada lessons.</p>
+                <button onclick="openSubject('Kannada')">
+                    Open Subject
+                </button>
+            </div>
+
+            <div class="subject-card">
+                <h2>📕 English</h2>
+                <p>Learn English lessons.</p>
+                <button onclick="openSubject('English')">
+                    Open Subject
+                </button>
+            </div>
+
+            <div class="subject-card">
+                <h2>🔢 Mathematics</h2>
+                <p>Learn Mathematics.</p>
+                <button onclick="openSubject('Mathematics')">
+                    Open Subject
+                </button>
+            </div>
+
+            <div class="subject-card">
+                <h2>🔬 Science</h2>
+                <p>Explore science and nature.</p>
+                <button onclick="openSubject('Science')">
+                    Open Subject
+                </button>
+            </div>
+
+            <div class="subject-card">
+                <h2>🌍 Social Science</h2>
+                <p>Learn about society and the world.</p>
+                <button onclick="openSubject('Social Science')">
+                    Open Subject
+                </button>
+            </div>
+
+        </div>
+
+        <a href="classes.html" class="back">
+            ← Back to Classes
+        </a>
+
+    </div>
+
+    <footer>
+        <p>© 2026 Learning Platform | Learn • Grow • Build a Better Future 🌱</p>
+    </footer>
+
+    <script>
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedClass = urlParams.get("class");
+
+        if (selectedClass) {
+            document.getElementById("className").innerText =
+                "Class " + selectedClass + " • Choose a subject";
+        }
+
+        function openSubject(subjectName) {
+
+            if (!selectedClass) {
+                alert("Please select your class first.");
+                return;
+            }
+
+            window.location.href =
+                "chapters.html?class=" + selectedClass +
+                "&subject=" + encodeURIComponent(subjectName);
+        }
+
+    </script>
+
+</body>
+</html>

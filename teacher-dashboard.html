@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f8fc;
+            color: #333;
+        }
+
+        header {
+            background: white;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        header h1 {
+            color: #1565c0;
+            margin: 0 0 10px;
+        }
+
+        header p {
+            color: #666;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .welcome h2 {
+            color: #1565c0;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .icon {
+            font-size: 45px;
+        }
+
+        .card h3 {
+            color: #1565c0;
+        }
+
+        .card p {
+            color: #666;
+        }
+
+        button {
+            border: none;
+            background: #1565c0;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: #1565c0;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>👩‍🏫 Teacher Dashboard</h1>
+
+        <p>
+            Manage your classes and support your students 🌱
+        </p>
+    </header>
+
+    <div class="container">
+
+        <div class="welcome">
+            <h2>Welcome, Teacher! 👋</h2>
+
+            <p>
+                Everything you need to support your students
+                in one place.
+            </p>
+        </div>
+
+        <div class="cards">
+
+            <!-- MY STUDENTS -->
+            <div class="card">
+                <div class="icon">👩‍🎓👨‍🎓</div>
+
+                <h3>My Students</h3>
+
+                <p>
+                    View and manage students in your classes.
+                </p>
+
+                <button onclick="window.location.href='teacher-students.html'">
+                    View Students
+                </button>
+            </div>
+
+            <!-- STUDENT ATTENDANCE -->
+            <div class="card">
+                <div class="icon">📅</div>
+
+                <h3>Student Attendance</h3>
+
+                <p>
+                    View students and mark their daily attendance.
+                </p>
+
+                <button onclick="window.location.href='teacher-attendance.html'">
+                    Open Attendance
+                </button>
+            </div>
+
+            <!-- MY CLASSES -->
+            <div class="card">
+                <div class="icon">🏫</div>
+
+                <h3>My Classes</h3>
+
+                <p>
+                    View the classes and subjects you teach.
+                </p>
+
+                <button onclick="window.location.href='teacher-classes.html'">
+                    View Classes
+                </button>
+            </div>
+
+            <!-- LEARNING MATERIALS -->
+            <div class="card">
+                <div class="icon">📚</div>
+
+                <h3>Learning Materials</h3>
+
+                <p>
+                    Add or manage educational materials.
+                </p>
+
+                <button onclick="materialsPage()">
+                    Open Materials
+                </button>
+            </div>
+
+            <!-- VIDEOS -->
+            <div class="card">
+                <div class="icon">🎥</div>
+
+                <h3>Videos</h3>
+
+                <p>
+                    Manage useful learning videos.
+                </p>
+
+                <button onclick="videosPage()">
+                    View Videos
+                </button>
+            </div>
+
+            <!-- PRACTICE -->
+            <div class="card">
+                <div class="icon">📝</div>
+
+                <h3>Practice</h3>
+
+                <p>
+                    Create practice activities for students.
+                </p>
+
+                <button onclick="practicePage()">
+                    Open Practice
+                </button>
+            </div>
+
+            <!-- QUIZZES -->
+            <div class="card">
+                <div class="icon">❓</div>
+
+                <h3>Quizzes</h3>
+
+                <p>
+                    Create and manage student quizzes.
+                </p>
+
+                <button onclick="quizPage()">
+                    Open Quizzes
+                </button>
+            </div>
+
+            <!-- STUDENT RESULTS -->
+            <div class="card">
+                <div class="icon">📊</div>
+
+                <h3>Student Results</h3>
+
+                <p>
+                    Check student quiz marks and performance.
+                </p>
+
+                <button onclick="resultsPage()">
+                    View Results
+                </button>
+            </div>
+
+            <!-- ANNOUNCEMENTS -->
+            <div class="card">
+                <div class="icon">📢</div>
+
+                <h3>Announcements</h3>
+
+                <p>
+                    Share important information with students.
+                </p>
+
+                <button onclick="announcementPage()">
+                    Announcements
+                </button>
+            </div>
+
+        </div>
+
+        <a class="back" href="index.html">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <script>
+
+        function materialsPage() {
+            alert("Learning Materials will be added next.");
+        }
+
+        function videosPage() {
+            alert("Videos will be added next.");
+        }
+
+        function practicePage() {
+            alert("Practice will be added next.");
+        }
+
+        function quizPage() {
+            alert("Quizzes will be added next.");
+        }
+
+        function resultsPage() {
+            alert("Student Results will be added next.");
+        }
+
+        function announcementPage() {
+            alert("Announcements will be added next.");
+        }
+
+    </script>
+
+</body>
+</html>

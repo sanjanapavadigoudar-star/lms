@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Schools | SVLP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #26334d;
+        }
+
+        header {
+            background: #263f70;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        header p {
+            margin-top: 7px;
+            color: #dce6ff;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: #3867d6;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #263f70;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        button {
+            background: #3867d6;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 12px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .school-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 17px;
+            margin-top: 13px;
+        }
+
+        .school-card h3 {
+            color: #263f70;
+            margin-bottom: 8px;
+        }
+
+        .school-card p {
+            color: #64748b;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        #message {
+            margin-top: 15px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .hint {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏫 SVLP – Manage Schools</h1>
+    <p>Main Administrator Control Panel</p>
+</header>
+
+<main>
+
+    <a href="/svlp-admin-dashboard.html" class="back">
+        ← Back to Main Admin Dashboard
+    </a>
+
+    <section class="panel">
+
+        <h2>Register New School</h2>
+
+        <form id="schoolForm">
+
+            <label for="schoolName">School Name</label>
+            <input type="text" id="schoolName"
+                   required maxlength="150">
+
+            <label for="schoolCode">Unique School Code</label>
+            <input type="text" id="schoolCode"
+                   required maxlength="30">
+
+            <p class="hint">
+                Every school must have a different code.
+            </p>
+
+            <label for="address">School Address</label>
+            <textarea id="address"></textarea>
+
+            <h2 style="margin-top:25px;">
+                Principal / School Admin Login
+            </h2>
+
+            <label for="adminUsername">Admin Username</label>
+            <input type="text" id="adminUsername"
+                   required maxlength="50">
+
+            <label for="adminPassword">
+                Temporary Admin Password
+            </label>
+
+            <input type="password" id="adminPassword"
+                   required minlength="8"
+                   autocomplete="new-password">
+
+            <p class="hint">
+                Give these login details privately to the authorised Principal.
+            </p>
+
+            <button type="submit" id="saveButton">
+                Register School
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Registered Schools</h2>
+
+        <div id="schoolList">Loading schools...</div>
+
+    </section>
+
+</main>
+
+<script>
+
+const form = document.getElementById("schoolForm");
+const message = document.getElementById("message");
+const saveButton = document.getElementById("saveButton");
+const schoolList = document.getElementById("schoolList");
+
+
+async function readResponse(response) {
+
+    const text = await response.text();
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        throw new Error(
+            "Server returned HTML instead of JSON. HTTP status: " +
+            response.status +
+            ". Check the Flask terminal."
+        );
+    }
+}
+
+
+// REGISTER SCHOOL
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    saveButton.disabled = true;
+
+    message.style.color = "#3867d6";
+    message.textContent = "Registering school...";
+
+    const schoolData = {
+
+        school_name:
+            document.getElementById("schoolName").value.trim(),
+
+        school_code:
+            document.getElementById("schoolCode").value.trim(),
+
+        address:
+            document.getElementById("address").value.trim(),
+
+        admin_username:
+            document.getElementById("adminUsername").value.trim(),
+
+        admin_password:
+            document.getElementById("adminPassword").value
+
+    };
+
+    try {
+
+        const response = await fetch("/api/svlp/schools", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            credentials: "same-origin",
+
+            body: JSON.stringify(schoolData)
+
+        });
+
+        const data = await readResponse(response);
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "School registration failed."
+            );
+        }
+
+        message.style.color = "green";
+        message.textContent = data.message;
+
+        form.reset();
+
+        await loadSchools();
+
+    } catch (error) {
+
+        message.style.color = "red";
+        message.textContent = error.message;
+
+    } finally {
+
+        saveButton.disabled = false;
+
+    }
+
+});
+
+
+// LOAD REGISTERED SCHOOLS
+
+async function loadSchools() {
+
+    schoolList.textContent = "Loading schools...";
+
+    try {
+
+        const response = await fetch(
+            "/api/svlp/schools",
+            {
+                method: "GET",
+                credentials: "same-origin"
+            }
+        );
+
+        const data = await readResponse(response);
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Unable to load schools."
+            );
+        }
+
+        schoolList.innerHTML = "";
+
+        if (!data.schools || data.schools.length === 0) {
+
+            schoolList.textContent =
+                "No schools registered yet.";
+
+            return;
+        }
+
+        data.schools.forEach(function(school) {
+
+            const card = document.createElement("div");
+            card.className = "school-card";
+
+            const name = document.createElement("h3");
+            name.textContent = school.school_name;
+
+            const code = document.createElement("p");
+            code.textContent =
+                "School Code: " + school.school_code;
+
+            const address = document.createElement("p");
+            address.textContent =
+                "Address: " +
+                (school.address || "Not provided");
+
+            const status = document.createElement("p");
+            status.textContent =
+                "Status: " + school.status;
+
+            card.append(name, code, address, status);
+
+            schoolList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        schoolList.textContent = error.message;
+
+    }
+
+}
+
+
+loadSchools();
+
+</script>
+
+</body>
+</html>

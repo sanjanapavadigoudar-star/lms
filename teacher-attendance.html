@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            margin: 0;
+            color: #1f2937;
+        }
+
+        header {
+            background: #1565c0;
+            color: white;
+            text-align: center;
+            padding: 22px 15px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 950px;
+            margin: 28px auto;
+        }
+
+        .info, .controls, .table-wrap {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .info { text-align: center; }
+        .info h2 { color: #1565c0; }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 15px;
+        }
+
+        .field { flex: 1 1 210px; }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 11px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+        }
+
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 3px;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .load-btn, .save-btn {
+            background: #1565c0;
+            color: white;
+        }
+
+        .present { background: #2e7d32; color: white; }
+        .absent { background: #c62828; color: white; }
+
+        .selected {
+            outline: 3px solid #1f2937;
+            outline-offset: 1px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 560px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #1565c0;
+            color: white;
+        }
+
+        .save-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 13px 25px;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            display: block;
+            width: fit-content;
+            margin: 18px auto;
+            padding: 12px 20px;
+            background: #555;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        #message {
+            text-align: center;
+            font-weight: bold;
+            min-height: 24px;
+            margin: 12px 0;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .container { width: 95%; }
+            .controls button { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>📝 Student Attendance</h1>
+    <p>Teacher Attendance Management</p>
+</header>
+
+<main class="container">
+
+    <section class="info">
+        <h2 id="classSubject">Select a class</h2>
+        <p>Registered students will appear automatically.</p>
+    </section>
+
+    <section class="controls">
+
+        <div class="field">
+            <label for="classStandard">Select Class</label>
+            <select id="classStandard">
+                <option value="">Choose class</option>
+                <option value="1">1st Standard</option>
+                <option value="2">2nd Standard</option>
+                <option value="3">3rd Standard</option>
+                <option value="4">4th Standard</option>
+                <option value="5">5th Standard</option>
+                <option value="6">6th Standard</option>
+                <option value="7">7th Standard</option>
+                <option value="8">8th Standard</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="attendanceDate">Select Date</label>
+            <input type="date" id="attendanceDate">
+        </div>
+
+        <button class="load-btn" id="loadButton">
+            Load Students
+        </button>
+
+    </section>
+
+    <p id="message" role="status"></p>
+
+    <section class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No.</th>
+                    <th>Student Name</th>
+                    <th>School ID</th>
+                    <th>Attendance</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentRows">
+                <tr>
+                    <td colspan="4" class="empty">
+                        Select a class and click Load Students.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <button class="save-btn" id="saveButton" disabled>
+        💾 Save Attendance
+    </button>
+
+    <p style="text-align:center;color:#64748b;">
+        Mark Present or Absent for every student before saving.
+    </p>
+
+    <a href="teacher-dashboard.html" class="back-btn">
+        ← Back to Teacher Dashboard
+    </a>
+
+</main>
+
+<script>
+const classSelect = document.getElementById("classStandard");
+const dateInput = document.getElementById("attendanceDate");
+const rowsContainer = document.getElementById("studentRows");
+const message = document.getElementById("message");
+const loadButton = document.getElementById("loadButton");
+const saveButton = document.getElementById("saveButton");
+const heading = document.getElementById("classSubject");
+
+let students = [];
+
+function localDateString() {
+    const now = new Date();
+
+    return now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+}
+
+dateInput.value = localDateString();
+
+function showMessage(text, error = false) {
+    message.textContent = text;
+    message.style.color = error ? "#c62828" : "#2e7d32";
+}
+
+function clearTable(text) {
+    rowsContainer.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 4;
+    cell.className = "empty";
+    cell.textContent = text;
+
+    row.appendChild(cell);
+    rowsContainer.appendChild(row);
+}
+
+async function readJson(response) {
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || "Something went wrong.");
+    }
+
+    return data;
+}
+
+function createAttendanceButton(student, status, savedStatus) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = status;
+    button.className = status.toLowerCase();
+    button.dataset.studentId = student.user_id;
+    button.dataset.status = status;
+
+    if (savedStatus === status) {
+        button.classList.add("selected");
+    }
+
+    button.addEventListener("click", function() {
+        const parent = button.parentElement;
+
+        parent.querySelectorAll("button").forEach(btn => {
+            btn.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+    });
+
+    return button;
+}
+
+function renderStudents(savedAttendance) {
+    rowsContainer.replaceChildren();
+
+    if (students.length === 0) {
+        clearTable("No registered students found in this class.");
+        saveButton.disabled = true;
+        return;
+    }
+
+    students.forEach(student => {
+        const row = document.createElement("tr");
+
+        const rollCell = document.createElement("td");
+        rollCell.textContent = student.roll_number || "-";
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = student.full_name || student.username || "Student";
+
+        const schoolCell = document.createElement("td");
+        schoolCell.textContent = student.school_id || "-";
+
+        const attendanceCell = document.createElement("td");
+
+        const savedStatus = savedAttendance[student.user_id] || "";
+
+        attendanceCell.appendChild(
+            createAttendanceButton(student, "Present", savedStatus)
+        );
+
+        attendanceCell.appendChild(
+            createAttendanceButton(student, "Absent", savedStatus)
+        );
+
+        row.append(
+            rollCell,
+            nameCell,
+            schoolCell,
+            attendanceCell
+        );
+
+        rowsContainer.appendChild(row);
+    });
+
+    saveButton.disabled = false;
+}
+
+async function loadStudents() {
+    const selectedClass = classSelect.value;
+    const selectedDate = dateInput.value;
+
+    if (!selectedClass || !selectedDate) {
+        showMessage("Please select class and date.", true);
+        return;
+    }
+
+    loadButton.disabled = true;
+    saveButton.disabled = true;
+
+    showMessage("Loading students...");
+    clearTable("Loading...");
+
+    try {
+        const studentResponse = await fetch(
+            `/api/teacher/students?class=${encodeURIComponent(selectedClass)}`
+        );
+
+        const studentData = await readJson(studentResponse);
+        students = studentData.students || [];
+
+        const attendanceResponse = await fetch(
+            `/api/teacher/attendance?class=${encodeURIComponent(selectedClass)}&date=${encodeURIComponent(selectedDate)}`
+        );
+
+        const attendanceData = await readJson(attendanceResponse);
+
+        const savedAttendance = {};
+
+        (attendanceData.attendance || attendanceData.records || []).forEach(record => {
+            savedAttendance[record.student_id] = record.status;
+        });
+
+        heading.textContent = "Class " + selectedClass;
+
+        renderStudents(savedAttendance);
+
+        if (students.length > 0) {
+            showMessage(students.length + " student(s) loaded.");
+        } else {
+            showMessage("No students registered in this class.", true);
+        }
+
+    } catch (error) {
+        students = [];
+        clearTable("Could not load students.");
+        showMessage(error.message, true);
+
+    } finally {
+        loadButton.disabled = false;
+    }
+}
+
+async function saveAttendance() {
+    const selectedClass = classSelect.value;
+    const selectedDate = dateInput.value;
+
+    if (!selectedClass || students.length === 0) {
+        showMessage("Please load students first.", true);
+        return;
+    }
+
+    const records = [];
+    const rows = rowsContainer.querySelectorAll("tr");
+
+    for (let i = 0; i < students.length; i++) {
+        const selectedButton = rows[i].querySelector("button.selected");
+
+        if (!selectedButton) {
+            showMessage(
+                "Please mark attendance for " +
+                (students[i].full_name || students[i].username),
+                true
+            );
+            return;
+        }
+
+        records.push({
+            student_id: students[i].user_id,
+            status: selectedButton.dataset.status
+        });
+    }
+
+    saveButton.disabled = true;
+    loadButton.disabled = true;
+
+    showMessage("Saving attendance...");
+
+    try {
+        const response = await fetch("/api/teacher/attendance", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                class_standard: Number(selectedClass),
+                attendance_date: selectedDate,
+                records: records
+            })
+        });
+
+        const result = await readJson(response);
+
+        showMessage(result.message || "Attendance saved successfully.");
+
+    } catch (error) {
+        showMessage(error.message, true);
+
+    } finally {
+        saveButton.disabled = false;
+        loadButton.disabled = false;
+    }
+}
+
+loadButton.addEventListener("click", loadStudents);
+saveButton.addEventListener("click", saveAttendance);
+
+classSelect.addEventListener("change", function() {
+    students = [];
+    saveButton.disabled = true;
+    clearTable("Click Load Students to display this class.");
+    showMessage("");
+});
+
+dateInput.addEventListener("change", function() {
+    if (classSelect.value) {
+        loadStudents();
+    }
+});
+
+const params = new URLSearchParams(window.location.search);
+const initialClass = params.get("class");
+
+if (initialClass && /^[1-8]$/.test(initialClass)) {
+    classSelect.value = initialClass;
+    loadStudents();
+}
+</script>
+
+</body>
+</html>

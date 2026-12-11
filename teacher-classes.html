@@ -1,0 +1,143 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Classes</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #2196f3;
+            color: white;
+            padding: 25px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .container {
+            padding: 25px;
+        }
+
+        .class-card {
+            background: white;
+            width: 280px;
+            margin: 15px auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .class-card h2 {
+            margin-top: 0;
+        }
+
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2196f3;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🏫 My Classes</h1>
+        <p>Select a class to view subjects</p>
+    </header>
+
+    <div class="container">
+
+        <div class="class-card">
+            <h2>📚 Class 1</h2>
+            <p>View Class 1 subjects</p>
+            <button onclick="openClass(1)">Open Class</button>
+        </div>
+
+        <div class="class-card">
+            <h2>📚 Class 2</h2>
+            <p>View Class 2 subjects</p>
+            <button onclick="openClass(2)">Open Class</button>
+        </div>
+
+        <div class="class-card">
+            <h2>📚 Class 3</h2>
+            <p>View Class 3 subjects</p>
+            <button onclick="openClass(3)">Open Class</button>
+        </div>
+
+        <div class="class-card">
+            <h2>📚 Class 4</h2>
+            <p>View Class 4 subjects</p>
+            <button onclick="openClass(4)">Open Class</button>
+        </div>
+
+        <div class="class-card">
+            <h2>📚 Class 5</h2>
+            <p>View Class 5 subjects</p>
+            <button onclick="openClass(5)">Open Class</button>
+        </div>
+
+        <div class="class-card">
+            <h2>📚 Class 6</h2>
+            <p>View Class 6 subjects</p>
+            <button onclick="openClass(6)">Open Class</button>
+        </div>
+
+        <div class="class-card">
+            <h2>📚 Class 7</h2>
+            <p>View Class 7 subjects</p>
+            <button onclick="openClass(7)">Open Class</button>
+        </div>
+
+        <div class="class-card">
+            <h2>📚 Class 8</h2>
+            <p>View Class 8 subjects</p>
+            <button onclick="openClass(8)">Open Class</button>
+        </div>
+
+        <a class="back" href="teacher-dashboard.html">
+            ← Back to Teacher Dashboard
+        </a>
+
+    </div>
+
+    <script>
+        function openClass(classNumber) {
+
+            window.location.href =
+                "teacher-subjects.html?class=" + classNumber;
+        }
+    </script>
+
+</body>
+</html>
+```

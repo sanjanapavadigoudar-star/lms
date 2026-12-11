@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management | SVLP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #26334d;
+        }
+
+        header {
+            background: #263f70;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        header p {
+            margin-top: 7px;
+            color: #dce6ff;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #3867d6;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd4e0;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            outline: none;
+            border-color: #3867d6;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .section-heading {
+            grid-column: 1 / -1;
+            border-bottom: 1px solid #e5eaf2;
+            padding-bottom: 9px;
+            margin-top: 8px;
+            color: #3867d6;
+            font-weight: bold;
+        }
+
+        button {
+            background: #3867d6;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #244da9;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 13px;
+            border-bottom: 1px solid #e5eaf2;
+            font-size: 14px;
+        }
+
+        th {
+            background: #edf2fc;
+        }
+
+        .empty {
+            color: #718096;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full,
+            .section-heading {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>👩‍🎓 Student Management</h1>
+    <p>SVLP School Admin Panel</p>
+</header>
+
+<main>
+
+    <a href="/school-dashboard.html" class="back">
+        ← Back to School Dashboard
+    </a>
+
+    <section class="panel">
+
+        <h2>Register New Student</h2>
+
+        <form id="studentForm">
+
+            <div class="form-grid">
+
+                <div class="section-heading">Student Information</div>
+
+                <div class="field">
+                    <label for="studentName">Student Name *</label>
+                    <input id="studentName" name="student_name"
+                        type="text" maxlength="100" required>
+                </div>
+
+                <div class="field">
+                    <label for="schoolId">School ID Card Number *</label>
+                    <input id="schoolId" name="school_id"
+                        type="text" maxlength="50" required>
+                </div>
+
+                <div class="field">
+                    <label for="rollNumber">Roll Number *</label>
+                    <input id="rollNumber" name="roll_number"
+                        type="text" maxlength="20" required>
+                </div>
+
+                <div class="field">
+                    <label for="studentClass">Class *</label>
+                    <select id="studentClass" name="class_name" required>
+                        <option value="">Select Class</option>
+                        <option value="1">1st Standard</option>
+                        <option value="2">2nd Standard</option>
+                        <option value="3">3rd Standard</option>
+                        <option value="4">4th Standard</option>
+                        <option value="5">5th Standard</option>
+                        <option value="6">6th Standard</option>
+                        <option value="7">7th Standard</option>
+                        <option value="8">8th Standard</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="username">Create Username *</label>
+                    <input id="username" name="username"
+                        type="text" maxlength="50" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Create Password *</label>
+                    <input id="password" name="password"
+                        type="password" minlength="8"
+                        maxlength="72" required>
+                </div>
+
+                <div class="section-heading">Parent Information</div>
+
+                <div class="field">
+                    <label for="parentName">Parent Name *</label>
+                    <input id="parentName" name="parent_name"
+                        type="text" maxlength="100" required>
+                </div>
+
+                <div class="field">
+                    <label for="parentMobile">Parent Mobile Number *</label>
+                    <input id="parentMobile" name="parent_mobile"
+                        type="tel" maxlength="15"
+                        placeholder="Enter mobile number" required>
+                </div>
+
+                <div class="field full">
+                    <label for="parentEmail">Parent Email (Optional)</label>
+                    <input id="parentEmail" name="parent_email"
+                        type="email" maxlength="254"
+                        placeholder="Enter parent email">
+                </div>
+
+                <div class="full">
+                    <button type="submit" id="saveButton">
+                        Register Student
+                    </button>
+                </div>
+
+            </div>
+
+            <p id="message" role="status"></p>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Registered Students</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll No.</th>
+                        <th>Student Name</th>
+                        <th>School ID</th>
+                        <th>Class</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentList">
+                    <tr>
+                        <td colspan="4" class="empty">
+                            Student records will appear here
+                            after the database is connected.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    const studentForm = document.getElementById("studentForm");
+    const message = document.getElementById("message");
+    const saveButton = document.getElementById("saveButton");
+
+    studentForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const student = {
+            student_name: document.getElementById("studentName").value.trim(),
+            school_id: document.getElementById("schoolId").value.trim(),
+            roll_number: document.getElementById("rollNumber").value.trim(),
+            class_name: document.getElementById("studentClass").value,
+            username: document.getElementById("username").value.trim(),
+            password: document.getElementById("password").value,
+            parent_name: document.getElementById("parentName").value.trim(),
+            parent_mobile: document.getElementById("parentMobile").value.trim(),
+            parent_email: document.getElementById("parentEmail").value.trim()
+        };
+
+        message.textContent = "";
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        try {
+            const response = await fetch("/api/school/students", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(student)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Unable to register student.");
+            }
+
+            message.style.color = "green";
+            message.textContent = result.message || "Student registered successfully.";
+
+            studentForm.reset();
+            await loadStudents();
+
+        } catch (error) {
+            message.style.color = "#d63031";
+            message.textContent = error.message;
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Register Student";
+        }
+    });
+
+    async function loadStudents() {
+        const list = document.getElementById("studentList");
+
+        try {
+            const response = await fetch("/api/school/students");
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Unable to load students.");
+            }
+
+            list.replaceChildren();
+
+            if (!result.students || result.students.length === 0) {
+                const row = list.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 4;
+                cell.className = "empty";
+                cell.textContent = "No students registered yet.";
+                return;
+            }
+
+            result.students.forEach(student => {
+                const row = list.insertRow();
+
+                [
+                    student.roll_number,
+                    student.student_name,
+                    student.school_id,
+                    student.class_name + " Standard"
+                ].forEach(value => {
+                    const cell = row.insertCell();
+                    cell.textContent = value;
+                });
+            });
+
+        } catch (error) {
+            list.replaceChildren();
+            const row = list.insertRow();
+            const cell = row.insertCell();
+            cell.colSpan = 4;
+            cell.className = "empty";
+            cell.textContent = "Student list will load after backend connection.";
+        }
+    }
+
+    loadStudents();
+</script>
+
+</body>
+</html>

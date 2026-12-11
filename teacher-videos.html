@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Videos - SVLP</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            margin: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #2196f3;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            padding: 25px;
+        }
+
+        .info, .video-list {
+            background: white;
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .video-card {
+            background: #f5faff;
+            padding: 18px;
+            margin-top: 20px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .video-card iframe {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: none;
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+
+        select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            margin: 10px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2196f3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        .video-card p {
+            color: #555;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>🎥 Educational Videos</h1>
+        <p>SVLP - Digital Learning Platform</p>
+    </header>
+
+    <div class="container">
+
+        <div class="info">
+            <h2>📚 Teacher Video Management</h2>
+            <p>Educational videos for Class 1 and Class 2 students.</p>
+        </div>
+
+        <div class="video-list">
+
+            <h2>📖 Available Videos</h2>
+
+            <label for="classFilter">Select Class:</label>
+
+            <select id="classFilter" onchange="filterVideos()">
+                <option value="all">All Classes</option>
+                <option value="1">Class 1</option>
+                <option value="2">Class 2</option>
+            </select>
+
+            <!-- CLASS 1 VIDEO -->
+
+            <div class="video-card" data-class="1">
+
+                <h2>Class 1 - Mathematics</h2>
+
+                <h3>Educational Video 1</h3>
+
+                <p>Watch the Mathematics lesson.</p>
+
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/0x0flMmUotM"
+                    title="Class 1 Mathematics"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+
+            </div>
+
+
+            <!-- CLASS 2 VIDEO -->
+
+            <div class="video-card" data-class="2">
+
+                <h2>Class 2 - Mathematics</h2>
+
+                <h3>Educational Video 2</h3>
+
+                <p>Watch the Mathematics lesson.</p>
+
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/WaUR4r5S3XE"
+                    title="Class 2 Mathematics"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+
+            </div>
+
+        </div>
+
+        <a href="/teacher-dashboard" class="back">
+            ← Back to Teacher Dashboard
+        </a>
+
+    </div>
+
+    <script>
+
+        function filterVideos() {
+
+            const selectedClass =
+                document.getElementById("classFilter").value;
+
+            const videos =
+                document.querySelectorAll(".video-card");
+
+            videos.forEach(video => {
+
+                if (
+                    selectedClass === "all" ||
+                    video.dataset.class === selectedClass
+                ) {
+                    video.style.display = "block";
+                } else {
+                    video.style.display = "none";
+                }
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>

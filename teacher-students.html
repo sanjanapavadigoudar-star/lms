@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SVLP Educational Videos and Quiz</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f8ff;
+    margin: 0;
+    text-align: center;
+}
+
+header {
+    background: #2196f3;
+    color: white;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+.container {
+    padding: 20px;
+}
+
+.info, .video-list, .quiz-box {
+    background: white;
+    max-width: 700px;
+    margin: 25px auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.video-card {
+    background: #f5faff;
+    padding: 18px;
+    margin-top: 20px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.video-card iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    margin: 10px;
+}
+
+.quiz-question {
+    background: #f5faff;
+    padding: 18px;
+    margin-top: 18px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.quiz-question label {
+    display: block;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.quiz-question input {
+    margin-right: 8px;
+}
+
+button {
+    background: #2196f3;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 18px;
+}
+
+button:hover {
+    background: #1976d2;
+}
+
+.result {
+    background: #e8f5e9;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    display: none;
+}
+
+.back {
+    display: inline-block;
+    margin: 20px;
+    color: #2196f3;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎥 Educational Learning</h1>
+    <p>SVLP - Digital Learning Platform</p>
+</header>
+
+<div class="container">
+
+    <div class="info">
+        <h2>📚 Welcome to Learning Videos</h2>
+        <p>Watch educational videos and practice your knowledge!</p>
+    </div>
+
+    <!-- CLASS FILTER -->
+
+    <div class="video-list">
+
+        <h2>📖 Educational Videos</h2>
+
+        <label>Select Class:</label>
+
+        <select id="classFilter" onchange="filterVideos()">
+            <option value="all">All Classes</option>
+            <option value="1">Class 1</option>
+            <option value="2">Class 2</option>
+        </select>
+
+        <!-- CLASS 1 VIDEO -->
+
+        <div class="video-card" data-class="1">
+
+            <h2>Class 1 - Mathematics</h2>
+            <h3>Educational Video 1</h3>
+
+            <iframe
+                src="https://www.youtube-nocookie.com/embed/0x0flMmUotM"
+                title="Class 1 Mathematics"
+                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+
+        </div>
+
+        <!-- CLASS 2 VIDEO -->
+
+        <div class="video-card" data-class="2">
+
+            <h2>Class 2 - Mathematics</h2>
+            <h3>Educational Video 2</h3>
+
+            <iframe
+                src="https://www.youtube-nocookie.com/embed/WaUR4r5S3XE"
+                title="Class 2 Mathematics"
+                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXAMPLE QUIZ -->
+
+    <div class="quiz-box">
+
+        <h2>📝 Mathematics Practice Quiz</h2>
+
+        <p>Test your Mathematics knowledge!</p>
+
+        <form id="quizForm">
+
+            <div class="quiz-question">
+
+                <h3>1. What is 2 + 3?</h3>
+
+                <label>
+                    <input type="radio" name="q1" value="A">
+                    4
+                </label>
+
+                <label>
+                    <input type="radio" name="q1" value="B">
+                    5
+                </label>
+
+                <label>
+                    <input type="radio" name="q1" value="C">
+                    6
+                </label>
+
+                <label>
+                    <input type="radio" name="q1" value="D">
+                    7
+                </label>
+
+            </div>
+
+
+            <div class="quiz-question">
+
+                <h3>2. What is 5 + 5?</h3>
+
+                <label>
+                    <input type="radio" name="q2" value="A">
+                    8
+                </label>
+
+                <label>
+                    <input type="radio" name="q2" value="B">
+                    9
+                </label>
+
+                <label>
+                    <input type="radio" name="q2" value="C">
+                    10
+                </label>
+
+                <label>
+                    <input type="radio" name="q2" value="D">
+                    11
+                </label>
+
+            </div>
+
+
+            <div class="quiz-question">
+
+                <h3>3. Which number comes after 19?</h3>
+
+                <label>
+                    <input type="radio" name="q3" value="A">
+                    18
+                </label>
+
+                <label>
+                    <input type="radio" name="q3" value="B">
+                    20
+                </label>
+
+                <label>
+                    <input type="radio" name="q3" value="C">
+                    21
+                </label>
+
+                <label>
+                    <input type="radio" name="q3" value="D">
+                    22
+                </label>
+
+            </div>
+
+
+            <div class="quiz-question">
+
+                <h3>4. What is 10 - 4?</h3>
+
+                <label>
+                    <input type="radio" name="q4" value="A">
+                    5
+                </label>
+
+                <label>
+                    <input type="radio" name="q4" value="B">
+                    6
+                </label>
+
+                <label>
+                    <input type="radio" name="q4" value="C">
+                    7
+                </label>
+
+                <label>
+                    <input type="radio" name="q4" value="D">
+                    8
+                </label>
+
+            </div>
+
+
+            <div class="quiz-question">
+
+                <h3>5. How many sides does a triangle have?</h3>
+
+                <label>
+                    <input type="radio" name="q5" value="A">
+                    2
+                </label>
+
+                <label>
+                    <input type="radio" name="q5" value="B">
+                    3
+                </label>
+
+                <label>
+                    <input type="radio" name="q5" value="C">
+                    4
+                </label>
+
+                <label>
+                    <input type="radio" name="q5" value="D">
+                    5
+                </label>
+
+            </div>
+
+            <button type="submit">Submit Quiz</button>
+
+        </form>
+
+        <div class="result" id="quizResult"></div>
+
+    </div>
+
+
+    <a href="/teacher-dashboard" class="back">
+        ← Back to Teacher Dashboard
+    </a>
+
+</div>
+
+
+<script>
+
+// VIDEO FILTER
+
+function filterVideos() {
+
+    const selectedClass =
+        document.getElementById("classFilter").value;
+
+    const videos =
+        document.querySelectorAll(".video-card");
+
+    videos.forEach(video => {
+
+        if (
+            selectedClass === "all" ||
+            video.dataset.class === selectedClass
+        ) {
+            video.style.display = "block";
+        } else {
+            video.style.display = "none";
+        }
+
+    });
+
+}
+
+
+// QUIZ SYSTEM
+
+document.getElementById("quizForm").addEventListener(
+    "submit",
+    function(event) {
+
+        event.preventDefault();
+
+        const answers = {
+            q1: "B",
+            q2: "C",
+            q3: "B",
+            q4: "B",
+            q5: "B"
+        };
+
+        let score = 0;
+        let feedback = "";
+
+        for (let question in answers) {
+
+            const selected = document.querySelector(
+                'input[name="' + question + '"]:checked'
+            );
+
+            if (selected && selected.value === answers[question]) {
+                score++;
+                feedback += "<p>Question " +
+                    question.substring(1) +
+                    ": Correct ✓</p>";
+            } else {
+                feedback += "<p>Question " +
+                    question.substring(1) +
+                    ": Incorrect ✗</p>";
+            }
+
+        }
+
+        const result = document.getElementById("quizResult");
+
+        result.style.display = "block";
+
+        result.innerHTML =
+            "<h2>🎉 Quiz Completed!</h2>" +
+            "<h3>Your Score: " + score + " / 5</h3>" +
+            feedback;
+
+        document.querySelectorAll(
+            '#quizForm input'
+        ).forEach(input => input.disabled = true);
+
+        document.querySelector(
+            '#quizForm button'
+        ).disabled = true;
+
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Subject</title>
+
+```
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f8ff;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: #1565c0;
+        color: white;
+        text-align: center;
+        padding: 25px;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 900px;
+        margin: 30px auto;
+    }
+
+    .info {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .info h2 {
+        color: #1565c0;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .card h3 {
+        color: #1565c0;
+    }
+
+    button {
+        background: #1565c0;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    button:hover {
+        background: #0d47a1;
+    }
+
+    .back-btn {
+        display: block;
+        width: 220px;
+        margin: 30px auto;
+        padding: 12px;
+        background: #555;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+
+    .back-btn:hover {
+        background: #333;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Teacher Subject</h1>
+    <p>Manage learning activities for your class</p>
+</header>
+
+<div class="container">
+
+```
+<div class="info">
+    <h2 id="classSubject">Class & Subject</h2>
+    <p>Choose what you want to manage.</p>
+</div>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>📖 Lessons</h3>
+        <p>Create and manage lessons.</p>
+        <button onclick="openLessons()">Open Lessons</button>
+    </div>
+
+    <div class="card">
+        <h3>🎥 Videos</h3>
+        <p>Add educational videos.</p>
+        <button onclick="openVideos()">Open Videos</button>
+    </div>
+
+    <div class="card">
+        <h3>📝 Practice</h3>
+        <p>Create practice questions.</p>
+        <button onclick="openPractice()">Open Practice</button>
+    </div>
+
+    <div class="card">
+        <h3>❓ Quizzes</h3>
+        <p>Create quizzes for students.</p>
+        <button onclick="openQuiz()">Open Quizzes</button>
+    </div>
+
+    <div class="card">
+        <h3>📝 Attendance</h3>
+        <p>Mark student attendance.</p>
+        <button onclick="openAttendance()">Open Attendance</button>
+    </div>
+
+    <div class="card">
+        <h3>📄 Exam Papers</h3>
+        <p>Manage exam papers.</p>
+        <button onclick="openExamPapers()">Open Exam Papers</button>
+    </div>
+
+    <div class="card">
+        <h3>📊 Student Results</h3>
+        <p>View student performance and marks.</p>
+        <button onclick="openResults()">View Results</button>
+    </div>
+
+</div>
+
+<a href="teacher-subjects.html" class="back-btn">
+    ← Back to Subjects
+</a>
+```
+
+</div>
+
+<script>
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const selectedClass = urlParams.get("class");
+    const selectedSubject = urlParams.get("subject");
+
+    if (selectedClass && selectedSubject) {
+        document.getElementById("classSubject").innerText =
+            "Class " + selectedClass + " • " + selectedSubject;
+    }
+
+    function openLessons() {
+        window.location.href =
+            "teacher-lessons.html?class=" +
+            selectedClass +
+            "&subject=" +
+            encodeURIComponent(selectedSubject);
+    }
+
+    function openVideos() {
+        window.location.href =
+            "teacher-videos.html?class=" +
+            selectedClass +
+            "&subject=" +
+            encodeURIComponent(selectedSubject);
+    }
+
+    function openPractice() {
+        window.location.href =
+            "teacher-practice.html?class=" +
+            selectedClass +
+            "&subject=" +
+            encodeURIComponent(selectedSubject);
+    }
+
+    function openQuiz() {
+        window.location.href =
+            "teacher-quiz.html?class=" +
+            selectedClass +
+            "&subject=" +
+            encodeURIComponent(selectedSubject);
+    }
+
+    function openAttendance() {
+        window.location.href =
+            "teacher-attendance.html?class=" +
+            selectedClass +
+            "&subject=" +
+            encodeURIComponent(selectedSubject);
+    }
+
+    function openExamPapers() {
+        window.location.href =
+            "teacher-exam-papers.html?class=" +
+            selectedClass +
+            "&subject=" +
+            encodeURIComponent(selectedSubject);
+    }
+
+    fun

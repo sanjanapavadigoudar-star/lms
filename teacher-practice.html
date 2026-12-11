@@ -1,0 +1,355 @@
+```html id="n3k6sw"
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Practice</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            margin: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #2196f3;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            padding: 25px;
+        }
+
+        .info {
+            background: white;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .practice-box {
+            background: white;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+
+        .question {
+            background: #f5faff;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2196f3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #savedMessage {
+            color: green;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📝 Practice</h1>
+        <p id="pageInfo">Loading...</p>
+    </header>
+
+    <div class="container">
+
+        <div class="info">
+            <h2 id="classTitle">Class</h2>
+            <h2 id="subjectTitle">Subject</h2>
+            <h3 id="lessonTitle">Lesson</h3>
+        </div>
+
+
+        <div class="practice-box">
+
+            <h2>➕ Add Practice Question</h2>
+
+            <label for="question">
+                Question
+            </label>
+
+            <textarea
+                id="question"
+                placeholder="Enter the practice question">
+            </textarea>
+
+
+            <label for="answerType">
+                Answer Type
+            </label>
+
+            <select id="answerType">
+
+                <option value="text">
+                    Short Answer
+                </option>
+
+                <option value="mcq">
+                    Multiple Choice
+                </option>
+
+            </select>
+
+
+            <button onclick="addQuestion()">
+                Add Question
+            </button>
+
+            <p id="savedMessage">
+                Question added successfully! ✅
+            </p>
+
+        </div>
+
+
+        <div class="practice-box">
+
+            <h2>📋 Practice Questions</h2>
+
+            <div id="questionList">
+
+                <p>
+                    No questions added yet.
+                </p>
+
+            </div>
+
+            <button onclick="savePractice()">
+                💾 Save Practice
+            </button>
+
+        </div>
+
+
+        <a class="back" id="backButton" href="#">
+            ← Back to Lesson
+        </a>
+
+    </div>
+
+
+    <script>
+
+        const urlParams =
+            new URLSearchParams(window.location.search);
+
+        const selectedClass =
+            urlParams.get("class");
+
+        const selectedSubject =
+            urlParams.get("subject");
+
+        const selectedLesson =
+            urlParams.get("lesson");
+
+
+        if (
+            selectedClass &&
+            selectedSubject &&
+            selectedLesson
+        ) {
+
+            document.getElementById("pageInfo").innerText =
+                "Class " + selectedClass +
+                " • " +
+                selectedSubject +
+                " • Lesson " +
+                selectedLesson;
+
+
+            document.getElementById("classTitle").innerText =
+                "📚 Class " + selectedClass;
+
+
+            document.getElementById("subjectTitle").innerText =
+                "📖 " + selectedSubject;
+
+
+            document.getElementById("lessonTitle").innerText =
+                "📘 Lesson " + selectedLesson;
+
+
+            document.getElementById("backButton").href =
+                "teacher-lesson.html?class=" +
+                selectedClass +
+                "&subject=" +
+                encodeURIComponent(selectedSubject) +
+                "&lesson=" +
+                selectedLesson;
+
+        }
+
+
+        let questions = [];
+
+
+        function addQuestion() {
+
+            const questionInput =
+                document.getElementById("question");
+
+            const answerType =
+                document.getElementById("answerType").value;
+
+            const questionText =
+                questionInput.value.trim();
+
+
+            if (questionText === "") {
+
+                alert("Please enter a question.");
+
+                return;
+            }
+
+
+            questions.push({
+                question: questionText,
+                type: answerType
+            });
+
+
+            questionInput.value = "";
+
+            displayQuestions();
+
+
+            document.getElementById("savedMessage").style.display =
+                "block";
+
+
+            setTimeout(function() {
+
+                document.getElementById("savedMessage").style.display =
+                    "none";
+
+            }, 2000);
+
+        }
+
+
+        function displayQuestions() {
+
+            const questionList =
+                document.getElementById("questionList");
+
+
+            questionList.innerHTML = "";
+
+
+            questions.forEach(function(item, index) {
+
+                const div =
+                    document.createElement("div");
+
+                div.className = "question";
+
+
+                div.innerHTML =
+                    "<strong>Question " +
+                    (index + 1) +
+                    ":</strong><br>" +
+                    item.question +
+                    "<br><br>" +
+                    "<small>Answer Type: " +
+                    item.type +
+                    "</small>";
+
+
+                questionList.appendChild(div);
+
+            });
+
+        }
+
+
+        function savePractice() {
+
+            if (questions.length === 0) {
+
+                alert(
+                    "Please add at least one question."
+                );
+
+                return;
+            }
+
+
+            alert(
+                "Practice saved successfully! ✅"
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>
+```

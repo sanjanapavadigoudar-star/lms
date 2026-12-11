@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Learning Lesson</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f9ff;
+            text-align: center;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .lesson-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        .lesson-card h2 {
+            color: #2563eb;
+        }
+
+        .lesson-video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+            border-radius: 12px;
+            background: black;
+            margin-top: 15px;
+        }
+
+        .buttons {
+            margin-top: 25px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        footer {
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Digital Learning Platform</h1>
+    <p>Learn • Grow • Build a Better Future 🌱</p>
+</header>
+
+<div class="container">
+
+    <h2 id="lessonTitle">Learning Lesson</h2>
+
+    <div class="lesson-card">
+
+        <h2>📖 Lesson Content</h2>
+
+        <p id="classSubject"></p>
+
+        <p id="chapterName"></p>
+
+        <p>
+            Welcome to your learning lesson!
+
+            Read the lesson carefully, understand the concepts
+            and watch the educational video.
+        </p>
+
+    </div>
+
+    <div class="lesson-card">
+
+        <h2>🎥 Educational Video</h2>
+
+        <h3 id="videoTitle"></h3>
+        <p id="videoDescription">No video is available for this lesson yet.</p>
+        <iframe
+            id="educationalVideo"
+            class="lesson-video"
+            title="Educational lesson video"
+            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            hidden>
+        </iframe>
+
+    </div>
+
+    <div class="buttons">
+
+        <button onclick="previousLesson()">
+            ← Previous Lesson
+        </button>
+
+        <button onclick="nextLesson()">
+            Next Lesson →
+        </button>
+
+    </div>
+
+    <a class="back" href="#" onclick="goBack(); return false;">
+        ← Back to Chapters
+    </a>
+
+</div>
+
+<footer>
+    <p>© 2026 Learning Platform | Learn • Grow • Build a Better Future 🌱</p>
+</footer>
+
+<script>
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const selectedClass = urlParams.get("class");
+    const selectedSubject = urlParams.get("subject");
+    const selectedLesson = parseInt(urlParams.get("lesson")) || 1;
+    const videoTitle = "Savi Kannada | CBSE Kannada 1st Grade | Chapter 4 | ಹೂದೋಟ | Hoodota";
+    const videoId = "C91jMk59nZA";
+
+    document.getElementById("classSubject").innerText =
+        "Class: " + (selectedClass || "Not selected") +
+        " | Subject: " + (selectedSubject || "Not selected");
+
+    document.getElementById("chapterName").innerText =
+        "Chapter " + selectedLesson;
+
+    document.getElementById("lessonTitle").innerText =
+        "Chapter " + selectedLesson + " - " +
+        (selectedSubject || "Learning");
+
+    if (
+        selectedClass === "1" &&
+        selectedSubject &&
+        selectedSubject.toLowerCase() === "kannada" &&
+        selectedLesson === 1
+    ) {
+        document.getElementById("videoTitle").innerText = videoTitle;
+        document.getElementById("videoDescription").innerText =
+            "Watch the Hoodota lesson video.";
+
+        const video = document.getElementById("educationalVideo");
+        video.src = "https://www.youtube-nocookie.com/embed/" + videoId;
+        video.title = videoTitle;
+        video.hidden = false;
+    }
+
+    function openLesson(number) {
+
+        window.location.href =
+            "lesson.html?class=" + selectedClass +
+            "&subject=" + encodeURIComponent(selectedSubject) +
+            "&lesson=" + number;
+    }
+
+    function previousLesson() {
+
+        if (selectedLesson > 1) {
+            openLesson(selectedLesson - 1);
+        } else {
+            alert("This is the first lesson.");
+        }
+
+    }
+
+    function nextLesson() {
+
+        if (selectedLesson < 5) {
+            openLesson(selectedLesson + 1);
+        } else {
+            alert("You have reached the last lesson.");
+        }
+
+    }
+
+    function goBack() {
+
+        window.location.href =
+            "chapters.html?class=" + selectedClass +
+            "&subject=" + encodeURIComponent(selectedSubject);
+
+    }
+
+</script>
+
+</body>
+</html>

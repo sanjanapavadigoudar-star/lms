@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f9ff;
+            text-align: center;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+        }
+
+        .login-box {
+            background: white;
+            width: 350px;
+            max-width: 85%;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px #0000001a;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        a {
+            display: block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        #message {
+            color: #c62828;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>👨‍🎓 Student Login</h1>
+        <p>Welcome to your learning platform</p>
+    </header>
+
+    <div class="login-box">
+
+        <h2>Login</h2>
+
+        <form id="loginForm">
+
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter Username"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <p id="message" role="alert"></p>
+
+            <button id="loginButton" type="submit">
+                Login
+            </button>
+
+        </form>
+
+        <a href="http://127.0.0.1:5000/student-register.html">
+            New student? Create an account
+        </a>
+
+        <a href="http://127.0.0.1:5000/forgot-password.html">
+            Forgot Password?
+        </a>
+
+        <a href="http://127.0.0.1:5000/">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000";
+
+        const form = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+        const button = document.getElementById("loginButton");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            message.style.color = "#c62828";
+            message.textContent = "";
+
+            button.disabled = true;
+            button.textContent = "Logging in...";
+
+            try {
+
+                const response = await fetch(API_URL + "/login", {
+
+                    method: "POST",
+
+                    credentials: "include",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        username: username,
+                        password: password,
+                        role: "student"
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    message.textContent =
+                        result.error || "Login failed. Please try again.";
+
+                    return;
+                }
+
+                if (result.role !== "student") {
+
+                    await fetch(API_URL + "/logout", {
+                        method: "POST",
+                        credentials: "include"
+                    });
+
+                    message.textContent =
+                        "This account is not a student account.";
+
+                    return;
+                }
+
+                message.style.color = "green";
+                message.textContent = "Login successful!";
+
+                window.location.href =
+                    API_URL + "/student-dashboard.html";
+
+            } catch (error) {
+
+                message.style.color = "#c62828";
+
+                message.textContent =
+                    "Cannot connect to the server. Please start Flask.";
+
+                console.error("Login error:", error);
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Login";
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>
+
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return """
+    <h1>Digital Learning Platform</h1>
+    <h2>Server Connected Successfully!</h2>
+    <p>Flask server is working.</p>
+    """
+
+if __name__ == "__main__":
+    app.run(debug=True, host="127.0.0.1", port=5000)

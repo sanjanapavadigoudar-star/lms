@@ -1,0 +1,213 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Lessons</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            margin: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #2196f3;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            padding: 25px;
+        }
+
+        .info {
+            background: white;
+            max-width: 500px;
+            margin: 0 auto 25px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .lesson-card {
+            background: white;
+            max-width: 500px;
+            margin: 15px auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .lesson-card h2 {
+            margin-top: 0;
+        }
+
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2196f3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📖 Lessons</h1>
+        <p id="pageInfo">Loading...</p>
+    </header>
+
+    <div class="container">
+
+        <div class="info">
+            <h2 id="classTitle">Class</h2>
+            <h2 id="subjectTitle">Subject</h2>
+            <p>Manage lessons for this class and subject.</p>
+        </div>
+
+
+        <!-- Sample Lesson 1 -->
+        <div class="lesson-card">
+            <h2>📘 Lesson 1</h2>
+            <p>Introduction to the topic</p>
+
+            <button onclick="openLesson(1)">
+                Open Lesson
+            </button>
+        </div>
+
+
+        <!-- Sample Lesson 2 -->
+        <div class="lesson-card">
+            <h2>📘 Lesson 2</h2>
+            <p>Understanding the basic concepts</p>
+
+            <button onclick="openLesson(2)">
+                Open Lesson
+            </button>
+        </div>
+
+
+        <!-- Sample Lesson 3 -->
+        <div class="lesson-card">
+            <h2>📘 Lesson 3</h2>
+            <p>Learn with examples</p>
+
+            <button onclick="openLesson(3)">
+                Open Lesson
+            </button>
+        </div>
+
+
+        <!-- Sample Lesson 4 -->
+        <div class="lesson-card">
+            <h2>📘 Lesson 4</h2>
+            <p>Practice and activities</p>
+
+            <button onclick="openLesson(4)">
+                Open Lesson
+            </button>
+        </div>
+
+
+        <!-- Sample Lesson 5 -->
+        <div class="lesson-card">
+            <h2>📘 Lesson 5</h2>
+            <p>Revision and review</p>
+
+            <button onclick="openLesson(5)">
+                Open Lesson
+            </button>
+        </div>
+
+
+        <a class="back" id="backButton" href="#">
+            ← Back to Subject
+        </a>
+
+    </div>
+
+
+    <script>
+
+        const urlParams =
+            new URLSearchParams(window.location.search);
+
+        const selectedClass =
+            urlParams.get("class");
+
+        const selectedSubject =
+            urlParams.get("subject");
+
+
+        if (selectedClass && selectedSubject) {
+
+            document.getElementById("pageInfo").innerText =
+                "Class " + selectedClass +
+                " • " + selectedSubject;
+
+            document.getElementById("classTitle").innerText =
+                "📚 Class " + selectedClass;
+
+            document.getElementById("subjectTitle").innerText =
+                "📖 " + selectedSubject;
+
+            document.getElementById("backButton").href =
+                "teacher-subject.html?class=" +
+                selectedClass +
+                "&subject=" +
+                encodeURIComponent(selectedSubject);
+
+        }
+
+
+        function openLesson(lessonNumber) {
+
+            if (!selectedClass || !selectedSubject) {
+
+                alert("Class or subject not selected.");
+
+                return;
+            }
+
+            window.location.href =
+                "teacher-lesson.html?class=" +
+                selectedClass +
+                "&subject=" +
+                encodeURIComponent(selectedSubject) +
+                "&lesson=" +
+                lessonNumber;
+        }
+
+    </script>
+
+</body>
+
+</html>
+```

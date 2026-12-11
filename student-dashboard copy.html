@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f9ff;
+            text-align: center;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        header p {
+            font-size: 17px;
+        }
+
+        .container {
+            padding: 30px 20px;
+        }
+
+        .menu-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .menu-card {
+            background: white;
+            width: 220px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .menu-card h2 {
+            margin-bottom: 10px;
+        }
+
+        .menu-card button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .menu-card button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 30px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        footer {
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>👨‍🎓 Student Dashboard</h1>
+        <p>Learn • Practice • Grow 🌱</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Welcome to Your Learning Dashboard! 🎓</h2>
+
+        <p>Select what you want to learn today.</p>
+
+        <div class="menu-container">
+
+            <div class="menu-card">
+                <h2>📚 My Class</h2>
+                <p>Choose your class from 1st to 8th standard.</p>
+                <button onclick="window.location.href='classes.html'">
+                    Select Class
+                </button>
+            </div>
+
+            <div class="menu-card">
+                <h2>🎥 Videos</h2>
+                <p>Watch educational learning videos.</p>
+                <button>Watch Videos</button>
+            </div>
+
+            <div class="menu-card">
+                <h2>📝 Practice</h2>
+                <p>Practice questions and improve your learning.</p>
+                <button>Practice</button>
+            </div>
+
+            <div class="menu-card">
+                <h2>❓ Quiz</h2>
+                <p>Take quizzes and check your knowledge.</p>
+                <button>Start Quiz</button>
+            </div>
+
+            <div class="menu-card">
+                <h2>📊 My Progress</h2>
+                <p>See your learning progress and results.</p>
+                <button>View Progress</button>
+            </div>
+
+            <div class="menu-card">
+                <h2>🔊 Voice Assistance</h2>
+                <p>Listen to lessons using voice assistance.</p>
+                <button>Voice Help</button>
+            </div>
+
+            <div class="menu-card">
+                <h2>🌐 Language</h2>
+                <p>Choose Kannada or English.</p>
+                <button>Change Language</button>
+            </div>
+
+            <div class="menu-card">
+                <h2>👤 My Profile</h2>
+                <p>View your student information.</p>
+                <button>My Profile</button>
+            </div>
+
+        </div>
+
+        <a href="index.html" class="back">← Back to Home</a>
+
+    </div>
+
+    <footer>
+        <p>© 2026 Learning Platform | Learn • Grow • Build a Better Future 🌱</p>
+    </footer>
+
+</body>
+</html>

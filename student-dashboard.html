@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Digital Learning</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fc;
+            color: #1e293b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #ffffff;
+            padding: 25px 15px;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .logo {
+            color: #2563eb;
+            font-size: 21px;
+            font-weight: bold;
+            margin: 0 10px 30px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 12px;
+            margin: 6px 0;
+            border-radius: 9px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #eaf2ff;
+            color: #2563eb;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 28px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            margin: 0;
+        }
+
+        .profile {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #2563eb, #60a5fa);
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            margin-top: 0;
+            font-size: 27px;
+        }
+
+        .welcome p {
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 21px;
+            margin: 25px 0 16px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            border: 1px solid #e5eaf2;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-icon {
+            font-size: 30px;
+        }
+
+        .card h3 {
+            font-size: 17px;
+            margin: 14px 0 8px;
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 42px;
+        }
+
+        .card button {
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .card button:hover {
+            background: #1d4ed8;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            padding: 25px 10px 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1100px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .logo {
+                margin-bottom: 12px;
+            }
+
+            .nav-link {
+                display: inline-block;
+                margin: 3px;
+                padding: 9px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">📘 Digital Learning</div>
+
+        <nav>
+            <a class="nav-link active" href="student-dashboard.html">🏠 Dashboard</a>
+            <a class="nav-link" href="classes.html">📚 My Class</a>
+            <a class="nav-link" href="#" onclick="showMessage('Videos'); return false;">🎥 Videos</a>
+            <a class="nav-link" href="#" onclick="showMessage('Practice'); return false;">📝 Practice</a>
+            <a class="nav-link" href="https://grama-kalika--1hy37et4.preview.emergentagent.com/">❓ Quiz</a>
+            <a class="nav-link" href="#" onclick="showMessage('My Progress'); return false;">📊 My Progress</a>
+            <a class="nav-link" href="#" onclick="showMessage('Voice Assistance'); return false;">🔊 Voice Assistance</a>
+            <a class="nav-link" href="#" onclick="showMessage('Language'); return false;">🌐 Language</a>
+            <a class="nav-link" href="#" onclick="showMessage('My Profile'); return false;">👤 My Profile</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <h1>Student Dashboard</h1>
+            <div class="profile">🎓 Student Portal</div>
+        </div>
+
+        <section class="welcome">
+            <h2>Welcome to Your Learning Dashboard! 🌱</h2>
+            <p>Learn at your own pace, explore new subjects, and build your knowledge every day.</p>
+        </section>
+
+        <h2 class="section-title">Explore Your Learning</h2>
+
+        <div class="cards">
+            <article class="card">
+                <div class="card-icon">📚</div>
+                <h3>My Class</h3>
+                <p>Explore classes from 1st to 8th standard.</p>
+                <button onclick="window.location.href='classes.html'">Select Class</button>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">🎥</div>
+                <h3>Videos</h3>
+                <p>Find educational videos for learning.</p>
+                <button onclick="showMessage('Videos')">Watch Videos</button>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">📝</div>
+                <h3>Practice</h3>
+                <p>Practice questions and improve your skills.</p>
+                <button onclick="showMessage('Practice')">Start Practice</button>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">❓</div>
+                <h3>Quiz</h3>
+                <p>Test your knowledge with quizzes.</p>
+                <button onclick="window.location.href='https://grama-kalika--1hy37et4.preview.emergentagent.com/'">Start Quiz</button>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">📊</div>
+                <h3>My Progress</h3>
+                <p>Explore your learning progress and results.</p>
+                <button onclick="showMessage('My Progress')">View Progress</button>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">🔊</div>
+                <h3>Voice Assistance</h3>
+                <p>Listen to learning content with voice support.</p>
+                <button onclick="showMessage('Voice Assistance')">Voice Help</button>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">🌐</div>
+                <h3>Language</h3>
+                <p>Choose Kannada or English in a future update.</p>
+                <button onclick="showMessage('Language')">Change Language</button>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">👤</div>
+                <h3>My Profile</h3>
+                <p>View your student information.</p>
+                <button onclick="showMessage('My Profile')">My Profile</button>
+            </article>
+        </div>
+
+        <div class="footer">
+            © 2026 Digital Learning Platform · Learn • Practice • Grow
+            <p><a href="index.html">← Back to Home</a></p>
+        </div>
+    </main>
+
+</div>
+
+<script>
+    function showMessage(feature) {
+        alert(feature + " will be connected in the next development step.");
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SVLP - Smart Village Learning Platform</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #f8fbff);
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+        }
+
+        header h1 {
+            color: #1565c0;
+            margin-bottom: 12px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #1565c0;
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon {
+            font-size: 50px;
+        }
+
+        .card h2 {
+            color: #1565c0;
+            margin: 15px 0 10px;
+        }
+
+        .card p {
+            color: #666;
+            min-height: 45px;
+            line-height: 1.5;
+        }
+
+        button {
+            border: none;
+            background: #1565c0;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        .admin-card {
+            border: 2px solid #1565c0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 650px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🏫 SVLP - Smart Village Learning Platform 🌱</h1>
+
+        <p>
+            Learn • Grow • Build a Better Future
+        </p>
+
+        <p>
+            A simple and friendly learning platform for children,
+            teachers, parents and schools.
+            Learning should be easy, enjoyable and available
+            both at school and at home.
+        </p>
+    </header>
+
+    <div class="container">
+
+        <h2 class="section-title">Welcome! Choose Your Login</h2>
+
+        <div class="cards">
+
+            <!-- STUDENT -->
+            <div class="card">
+                <div class="icon">👧🏻👦🏻</div>
+                <h2>Students</h2>
+                <p>
+                    Learn lessons, watch videos,
+                    practice questions and take quizzes.
+                </p>
+                <button onclick="window.location.href='/student-login.html'">
+                    Student Login
+                </button>
+            </div>
+
+            <!-- TEACHER -->
+            <div class="card">
+                <div class="icon">👩🏻‍🏫</div>
+                <h2>Teachers</h2>
+                <p>
+                    Manage classes, students,
+                    learning materials and activities.
+                </p>
+                <button onclick="window.location.href='/teacher-login.html'">
+                    Teacher Login
+                </button>
+            </div>
+
+            <!-- PARENT -->
+            <div class="card">
+                <div class="icon">👨‍👩‍👧</div>
+                <h2>Parents</h2>
+                <p>
+                    Check your child's learning,
+                    progress and quiz results.
+                </p>
+                <button onclick="window.location.href='/parent-login.html'">
+                    Parent Login
+                </button>
+            </div>
+
+            <!-- SCHOOL -->
+            <div class="card">
+                <div class="icon">🏫</div>
+                <h2>Schools / Principals</h2>
+                <p>
+                    Manage your school's students,
+                    teachers, classes and activities.
+                </p>
+                <button onclick="window.location.href='/school-login.html'">
+                    School Login
+                </button>
+            </div>
+
+            <!-- SVLP MAIN ADMIN -->
+            <div class="card admin-card">
+                <div class="icon">🛡️</div>
+                <h2>SVLP Main Admin</h2>
+                <p>
+                    Manage registered schools
+                    and the learning platform.
+                </p>
+                <button onclick="window.location.href='/svlp-admin-login.html'">
+                    Main Admin Login
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>🌱 Learn Today • Grow Tomorrow • Build a Better Future</p>
+        <p>SVLP - Smart Village Learning Platform</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #f8fbff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            width: 320px;
+            max-width: calc(100% - 60px);
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 55px;
+        }
+
+        h1 {
+            color: #1565c0;
+        }
+
+        p {
+            color: #666;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #1565c0;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        a {
+            display: block;
+            margin-top: 18px;
+            text-decoration: none;
+            color: #1565c0;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        #message {
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <div class="icon">👩‍🏫</div>
+
+        <h1>Teacher Login</h1>
+
+        <p>Login to manage your classes and students.</p>
+
+        <form id="loginForm">
+
+            <input
+                type="text"
+                id="username"
+                placeholder="Teacher Username"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="loginButton">
+                Login
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <a href="/teacher-register.html">
+            New Teacher? Create an Account
+        </a>
+
+        <a href="/forgot-password.html">
+            Forgot Password?
+        </a>
+
+        <a href="/">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+        const button = document.getElementById("loginButton");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            message.textContent = "";
+            button.disabled = true;
+
+            try {
+
+                const response = await fetch("/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        username:
+                            document.getElementById("username").value.trim(),
+
+                        password:
+                            document.getElementById("password").value,
+
+                        role: "teacher"
+
+                    })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    message.textContent =
+                        data.error || "Login failed. Please try again.";
+
+                    return;
+                }
+
+                if (data.role !== "teacher") {
+
+                    message.textContent = "Teacher access denied.";
+
+                    await fetch("/logout", {
+                        method: "POST"
+                    });
+
+                    return;
+                }
+
+                message.style.color = "green";
+                message.textContent = "Login successful!";
+
+                window.location.href = "/teacher-dashboard.html";
+
+            } catch (error) {
+
+                message.textContent =
+                    "Cannot connect to the server. Please start the Flask app.";
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>

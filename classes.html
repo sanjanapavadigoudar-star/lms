@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Select Your Class</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f9ff;
+            text-align: center;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        header p {
+            font-size: 17px;
+        }
+
+        .container {
+            padding: 35px 20px;
+        }
+
+        .class-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .class-card {
+            background: white;
+            width: 180px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .class-card h2 {
+            margin-top: 0;
+        }
+
+        .class-card button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .class-card button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        footer {
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📚 Select Your Class</h1>
+        <p>Choose your standard from 1st to 8th</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Which class are you studying?</h2>
+
+        <div class="class-container">
+
+            <!-- 1st Standard -->
+            <div class="class-card">
+                <h2>1️⃣ 1st Standard</h2>
+                <button onclick="openClass(1)">Choose Class</button>
+            </div>
+
+            <!-- 2nd Standard -->
+            <div class="class-card">
+                <h2>2️⃣ 2nd Standard</h2>
+                <button onclick="openClass(2)">Choose Class</button>
+            </div>
+
+            <!-- 3rd Standard -->
+            <div class="class-card">
+                <h2>3️⃣ 3rd Standard</h2>
+                <button onclick="openClass(3)">Choose Class</button>
+            </div>
+
+            <!-- 4th Standard -->
+            <div class="class-card">
+                <h2>4️⃣ 4th Standard</h2>
+                <button onclick="openClass(4)">Choose Class</button>
+            </div>
+
+            <!-- 5th Standard -->
+            <div class="class-card">
+                <h2>5️⃣ 5th Standard</h2>
+                <button onclick="openClass(5)">Choose Class</button>
+            </div>
+
+            <!-- 6th Standard -->
+            <div class="class-card">
+                <h2>6️⃣ 6th Standard</h2>
+                <button onclick="openClass(6)">Choose Class</button>
+            </div>
+
+            <!-- 7th Standard -->
+            <div class="class-card">
+                <h2>7️⃣ 7th Standard</h2>
+                <button onclick="openClass(7)">Choose Class</button>
+            </div>
+
+            <!-- 8th Standard -->
+            <div class="class-card">
+                <h2>8️⃣ 8th Standard</h2>
+                <button onclick="openClass(8)">Choose Class</button>
+            </div>
+
+        </div>
+
+        <a href="student-dashboard.html" class="back">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    <footer>
+        <p>© 2026 Learning Platform | Learn • Grow • Build a Better Future 🌱</p>
+    </footer>
+
+    <script>
+        function openClass(classNumber) {
+            window.location.href = "subjects.html?class=" + classNumber;
+        }
+    </script>
+
+</body>
+</html>

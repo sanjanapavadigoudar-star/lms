@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Classes | SVLP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #26334d;
+        }
+
+        header {
+            background: #263f70;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        header h1 { font-size: 24px; }
+
+        header p {
+            margin-top: 7px;
+            color: #dce6ff;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #3867d6;
+            text-decoration: none;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .classes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .class-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .class-card .emoji {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .class-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .class-card p {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .class-card a {
+            display: inline-block;
+            background: #3867d6;
+            color: white;
+            padding: 10px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .class-card a:hover {
+            background: #244da9;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏫 School Classes</h1>
+    <p>SVLP School Admin Panel</p>
+</header>
+
+<main>
+
+    <a href="/school-dashboard.html" class="back">
+        ← Back to School Dashboard
+    </a>
+
+    <h2>Manage Classes (1st–8th Standard)</h2>
+
+    <section class="classes" id="classList">
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>1st Standard</h3>
+            <p>Manage first standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>2nd Standard</h3>
+            <p>Manage second standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>3rd Standard</h3>
+            <p>Manage third standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>4th Standard</h3>
+            <p>Manage fourth standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>5th Standard</h3>
+            <p>Manage fifth standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>6th Standard</h3>
+            <p>Manage sixth standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>7th Standard</h3>
+            <p>Manage seventh standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+        <div class="class-card">
+            <div class="emoji">📚</div>
+            <h3>8th Standard</h3>
+            <p>Manage eighth standard students and teachers.</p>
+            <a href="/teacher-classes.html">View Class</a>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    Learn Today • Grow Tomorrow • Build a Better Future
+</footer>
+
+</body>
+</html>

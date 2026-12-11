@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chapters</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .chapter {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+
+        .back {
+            margin-top: 20px;
+            display: inline-block;
+            color: #1976d2;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📖 Chapters</h1>
+
+    <h2 id="classSubject">
+        Choose a lesson
+    </h2>
+
+    <p>
+        These are temporary chapter placeholders.
+        Official textbook chapters will be added later.
+    </p>
+
+    <div class="chapter">
+        <h3>Chapter 1</h3>
+        <p>Introduction to the topic</p>
+
+        <button onclick="openLesson(1)">
+            📖 Open Lesson
+        </button>
+    </div>
+
+    <div class="chapter">
+        <h3>Chapter 2</h3>
+        <p>Understanding the basic concepts</p>
+
+        <button onclick="openLesson(2)">
+            📖 Open Lesson
+        </button>
+    </div>
+
+    <div class="chapter">
+        <h3>Chapter 3</h3>
+        <p>Learn with examples</p>
+
+        <button onclick="openLesson(3)">
+            📖 Open Lesson
+        </button>
+    </div>
+
+    <div class="chapter">
+        <h3>Chapter 4</h3>
+        <p>Practice and activities</p>
+
+        <button onclick="openLesson(4)">
+            📖 Open Lesson
+        </button>
+    </div>
+
+    <div class="chapter">
+        <h3>Chapter 5</h3>
+        <p>Revision and review</p>
+
+        <button onclick="openLesson(5)">
+            📖 Open Lesson
+        </button>
+    </div>
+
+    <br>
+
+    <a class="back" href="subjects.html">
+        ← Back to Subjects
+    </a>
+
+</div>
+
+<script>
+
+    const urlParams =
+        new URLSearchParams(window.location.search);
+
+    const selectedClass =
+        urlParams.get("class");
+
+    const selectedSubject =
+        urlParams.get("subject");
+
+
+    if (selectedClass && selectedSubject) {
+
+        document.getElementById("classSubject").innerText =
+            "Class " + selectedClass +
+            " • " + selectedSubject +
+            " • Chapters";
+    }
+
+
+    function openLesson(lessonNumber) {
+
+        if (!selectedClass || !selectedSubject) {
+
+            alert("Please select your class and subject first.");
+
+            return;
+        }
+
+        window.location.href =
+            "lesson.html?class=" +
+            selectedClass +
+            "&subject=" +
+            encodeURIComponent(selectedSubject) +
+            "&lesson=" +
+            lessonNumber;
+    }
+
+</script>
+
+</body>
+</html>

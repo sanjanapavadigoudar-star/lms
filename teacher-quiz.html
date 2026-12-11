@@ -1,0 +1,434 @@
+```html id="q8m2la"
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Quiz</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            margin: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #2196f3;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            padding: 25px;
+        }
+
+        .info,
+        .quiz-box,
+        .question-list {
+            background: white;
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .quiz-box {
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+
+        .question {
+            background: #f5faff;
+            padding: 18px;
+            margin-top: 15px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+            display: none;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2196f3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>❓ Quiz</h1>
+        <p id="pageInfo">Loading...</p>
+    </header>
+
+    <div class="container">
+
+        <div class="info">
+
+            <h2 id="classTitle">Class</h2>
+
+            <h2 id="subjectTitle">Subject</h2>
+
+            <h3>Quiz Creation</h3>
+
+        </div>
+
+
+        <div class="quiz-box">
+
+            <h2>➕ Add Question</h2>
+
+            <label>
+                Question
+            </label>
+
+            <input
+                type="text"
+                id="question"
+                placeholder="Enter your question">
+
+
+            <label>
+                Option A
+            </label>
+
+            <input
+                type="text"
+                id="optionA"
+                placeholder="Enter option A">
+
+
+            <label>
+                Option B
+            </label>
+
+            <input
+                type="text"
+                id="optionB"
+                placeholder="Enter option B">
+
+
+            <label>
+                Option C
+            </label>
+
+            <input
+                type="text"
+                id="optionC"
+                placeholder="Enter option C">
+
+
+            <label>
+                Option D
+            </label>
+
+            <input
+                type="text"
+                id="optionD"
+                placeholder="Enter option D">
+
+
+            <label>
+                Correct Answer
+            </label>
+
+            <select id="correctAnswer">
+
+                <option value="">
+                    Select correct answer
+                </option>
+
+                <option value="A">
+                    Option A
+                </option>
+
+                <option value="B">
+                    Option B
+                </option>
+
+                <option value="C">
+                    Option C
+                </option>
+
+                <option value="D">
+                    Option D
+                </option>
+
+            </select>
+
+
+            <button onclick="addQuestion()">
+                ➕ Add Question
+            </button>
+
+            <p id="successMessage" class="success">
+                Question added successfully! ✅
+            </p>
+
+        </div>
+
+
+        <div class="question-list">
+
+            <h2>📋 Quiz Questions</h2>
+
+            <div id="questionList">
+
+                <p>
+                    No questions added yet.
+                </p>
+
+            </div>
+
+
+            <button onclick="saveQuiz()">
+                💾 Save Quiz
+            </button>
+
+        </div>
+
+
+        <a
+            class="back"
+            id="backButton"
+            href="#">
+            ← Back to Subject
+        </a>
+
+    </div>
+
+
+    <script>
+
+        const urlParams =
+            new URLSearchParams(window.location.search);
+
+        const selectedClass =
+            urlParams.get("class");
+
+        const selectedSubject =
+            urlParams.get("subject");
+
+
+        if (selectedClass && selectedSubject) {
+
+            document.getElementById("pageInfo").innerText =
+                "Class " +
+                selectedClass +
+                " • " +
+                selectedSubject;
+
+            document.getElementById("classTitle").innerText =
+                "📚 Class " + selectedClass;
+
+            document.getElementById("subjectTitle").innerText =
+                "📖 " + selectedSubject;
+
+            document.getElementById("backButton").href =
+                "teacher-subject.html?class=" +
+                selectedClass +
+                "&subject=" +
+                encodeURIComponent(selectedSubject);
+
+        }
+
+
+        let questions = [];
+
+
+        function addQuestion() {
+
+            const question =
+                document.getElementById("question").value.trim();
+
+            const optionA =
+                document.getElementById("optionA").value.trim();
+
+            const optionB =
+                document.getElementById("optionB").value.trim();
+
+            const optionC =
+                document.getElementById("optionC").value.trim();
+
+            const optionD =
+                document.getElementById("optionD").value.trim();
+
+            const correctAnswer =
+                document.getElementById("correctAnswer").value;
+
+
+            if (
+                question === "" ||
+                optionA === "" ||
+                optionB === "" ||
+                optionC === "" ||
+                optionD === "" ||
+                correctAnswer === ""
+            ) {
+
+                alert(
+                    "Please fill all fields and select the correct answer."
+                );
+
+                return;
+            }
+
+
+            questions.push({
+                question: question,
+                optionA: optionA,
+                optionB: optionB,
+                optionC: optionC,
+                optionD: optionD,
+                correctAnswer: correctAnswer
+            });
+
+
+            document.getElementById("question").value = "";
+            document.getElementById("optionA").value = "";
+            document.getElementById("optionB").value = "";
+            document.getElementById("optionC").value = "";
+            document.getElementById("optionD").value = "";
+
+            document.getElementById("correctAnswer").value = "";
+
+
+            displayQuestions();
+
+
+            document.getElementById("successMessage").style.display =
+                "block";
+
+
+            setTimeout(function() {
+
+                document.getElementById("successMessage").style.display =
+                    "none";
+
+            }, 2000);
+
+        }
+
+
+        function displayQuestions() {
+
+            const list =
+                document.getElementById("questionList");
+
+            list.innerHTML = "";
+
+
+            questions.forEach(function(item, index) {
+
+                const div =
+                    document.createElement("div");
+
+                div.className = "question";
+
+
+                div.innerHTML =
+
+                    "<strong>Question " +
+                    (index + 1) +
+                    ":</strong><br><br>" +
+
+                    item.question +
+
+                    "<br><br>" +
+
+                    "A. " + item.optionA +
+                    "<br>" +
+
+                    "B. " + item.optionB +
+                    "<br>" +
+
+                    "C. " + item.optionC +
+                    "<br>" +
+
+                    "D. " + item.optionD +
+
+                    "<br><br>" +
+
+                    "<strong>Correct Answer: " +
+                    item.correctAnswer +
+                    "</strong>";
+
+
+                list.appendChild(div);
+
+            });
+
+        }
+
+
+        function saveQuiz() {
+
+            if (questions.length === 0) {
+
+                alert(
+                    "Please add at least one question."
+                );
+
+                return;
+            }
+
+
+            alert(
+                "Quiz saved successfully! ✅"
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>
+```

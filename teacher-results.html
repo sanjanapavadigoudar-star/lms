@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Results</title>
+
+```
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f8ff;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: #1565c0;
+        color: white;
+        text-align: center;
+        padding: 25px;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 1000px;
+        margin: 30px auto;
+    }
+
+    .info {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .info h2 {
+        color: #1565c0;
+    }
+
+    .form-box {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-box h3 {
+        color: #1565c0;
+    }
+
+    label {
+        display: block;
+        margin-top: 15px;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 11px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        font-size: 15px;
+    }
+
+    .add-btn {
+        margin-top: 20px;
+        background: #1565c0;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .add-btn:hover {
+        background: #0d47a1;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+        padding: 13px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background: #1565c0;
+        color: white;
+    }
+
+    .pass {
+        color: green;
+        font-weight: bold;
+    }
+
+    .fail {
+        color: red;
+        font-weight: bold;
+    }
+
+    .back-btn {
+        display: block;
+        width: 220px;
+        margin: 30px auto;
+        padding: 12px;
+        background: #555;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+
+    .back-btn:hover {
+        background: #333;
+    }
+
+    @media (max-width: 700px) {
+        table {
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 8px;
+        }
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<header>
+    <h1>📊 Student Results</h1>
+    <p>Teacher Result Management</p>
+</header>
+
+<div class="container">
+
+```
+<div class="info">
+    <h2 id="classSubject">Class & Subject</h2>
+    <p>Enter and view student examination results.</p>
+</div>
+
+<div class="form-box">
+
+    <h3>➕ Add Student Result</h3>
+
+    <label>Student Name</label>
+    <input
+        type="text"
+        id="studentName"
+        placeholder="Enter student name"
+    >
+
+    <label>Roll Number</label>
+    <input
+        type="text"
+        id="rollNumber"
+        placeholder="Enter roll number"
+    >
+
+    <label>Exam</label>
+    <select id="examName">
+        <option value="">Select Exam</option>
+        <option value="Unit Test 1">Unit Test 1</option>
+        <option value="Unit Test 2">Unit Test 2</option>
+        <option value="Mid Term">Mid Term</option>
+        <option value="Final Exam">Final Exam</option>
+        <option value="Practice Exam">Practice Exam</option>
+    </select>
+
+    <label>Marks Obtained</label>
+    <input
+        type="number"
+        id="marks"
+        placeholder="Example: 75"
+        min="0"
+    >
+
+    <label>Total Marks</label>
+    <input
+        type="number"
+        id="totalMarks"
+        placeholder="Example: 100"
+        min="1"
+    >
+
+    <button class="add-btn" onclick="addResult()">
+        ➕ Add Result
+    </button>
+
+</div>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Roll No.</th>
+            <th>Student Name</th>
+            <th>Exam</th>
+            <th>Marks</th>
+            <th>Percentage</th>
+            <th>Result</th>
+        </tr>
+    </thead>
+
+    <tbody id="resultTable">
+    </tbody>
+
+</table>
+
+<a href="teacher-subject.html" class="back-btn">
+    ← Back to Subject
+</a>
+```
+
+</div>
+
+<script>
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const selectedClass = urlParams.get("class");
+    const selectedSubject = urlParams.get("subject");
+
+    if (selectedClass && selectedSubject) {
+        document.getElementById("classSubject").innerText =
+            "Class " + selectedClass + " • " + selectedSubject;
+    }
+
+    function addResult() {
+
+        const studentName =
+            document.getElementById("studentName").value.trim();
+
+        const rollNumber =
+            document.getElementById("rollNumber").value.trim();
+
+        const examName =
+            document.getElementById("examName").value;
+
+        const marks =
+            Number(document.getElementById("marks").value);
+
+        const totalMarks =
+            Number(document.getElementById("totalMarks").value);
+
+        if (studentName === "") {
+            alert("Please enter student name.");
+            return;
+        }
+
+        if (rollNumber === "") {
+            alert("Please enter roll number.");
+            return;
+        }
+
+        if (examName === "") {
+            alert("Please select an exam.");
+            return;
+        }
+
+        if (
+            document.getElementById("marks").value === "" ||
+            document.getElementById("totalMarks").value === ""
+        ) {
+            alert("Please enter marks and total marks.");
+            return;
+        }
+
+        if (marks < 0 || totalMarks <= 0) {
+            alert("Please enter valid marks.");
+            return;
+        }
+
+        if (marks > totalMarks) {
+            alert("Marks cannot be greater than total marks.");
+            return;
+        }
+
+        const percentage =
+            (marks / totalMarks) * 100;
+
+        const result =
+            percentage >= 35 ? "Pass" : "Fail";
+
+        const resultClass =
+            percentage >= 35 ? "pass" : "fail";
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${rollNumber}</td>
+            <td>${studentName}</td>
+            <td>${examName}</td>
+            <td>${marks}/${totalMarks}</td>
+            <td>${percentage.toFixed(2)}%</td>
+            <td class="${resultClass}">${result}</td>
+        `;
+
+        document.getElementById("resultTable")
+            .appendChild(row);
+
+        document.getElementById("studentName").value = "";
+        document.getElementById("rollNumber").value = "";
+        document.getElementById("examName").value = "";
+        document.getElementById("marks").value = "";
+        document.getElementById("totalMarks").value = "";
+
+        alert("Student result added successfully! 📊");
+    }
+
+</script>
+
+</body>
+</html>

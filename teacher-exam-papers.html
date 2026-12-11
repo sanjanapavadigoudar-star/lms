@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Papers</title>
+
+```
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f8ff;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: #1565c0;
+        color: white;
+        text-align: center;
+        padding: 25px;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 900px;
+        margin: 30px auto;
+    }
+
+    .info {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .info h2 {
+        color: #1565c0;
+    }
+
+    .form-box {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-box h3 {
+        color: #1565c0;
+    }
+
+    label {
+        display: block;
+        margin-top: 15px;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 11px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        font-size: 15px;
+    }
+
+    textarea {
+        height: 90px;
+        resize: vertical;
+    }
+
+    .add-btn {
+        margin-top: 20px;
+        background: #1565c0;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .add-btn:hover {
+        background: #0d47a1;
+    }
+
+    .paper {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .paper h3 {
+        color: #1565c0;
+        margin-top: 0;
+    }
+
+    .paper p {
+        margin: 8px 0;
+    }
+
+    .paper a {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 9px 15px;
+        background: #2e7d32;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+    }
+
+    .paper a:hover {
+        background: #1b5e20;
+    }
+
+    .back-btn {
+        display: block;
+        width: 220px;
+        margin: 30px auto;
+        padding: 12px;
+        background: #555;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+
+    .back-btn:hover {
+        background: #333;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<header>
+    <h1>📄 Exam Papers</h1>
+    <p>Teacher Exam Paper Management</p>
+</header>
+
+<div class="container">
+
+```
+<div class="info">
+    <h2 id="classSubject">Class & Subject</h2>
+    <p>Add and manage exam papers for students.</p>
+</div>
+
+<div class="form-box">
+
+    <h3>➕ Add Exam Paper</h3>
+
+    <label>Exam Paper Name</label>
+    <input
+        type="text"
+        id="paperName"
+        placeholder="Example: Mathematics Unit Test 1"
+    >
+
+    <label>Exam Type</label>
+
+    <select id="examType">
+        <option value="">Select Exam Type</option>
+        <option value="Unit Test">Unit Test</option>
+        <option value="Mid Term">Mid Term</option>
+        <option value="Final Exam">Final Exam</option>
+        <option value="Practice Exam">Practice Exam</option>
+    </select>
+
+    <label>Exam Paper Link</label>
+
+    <input
+        type="url"
+        id="paperLink"
+        placeholder="Paste PDF or document link"
+    >
+
+    <label>Description</label>
+
+    <textarea
+        id="paperDescription"
+        placeholder="Enter a short description"
+    ></textarea>
+
+    <button class="add-btn" onclick="addPaper()">
+        ➕ Add Exam Paper
+    </button>
+
+</div>
+
+<div id="paperList"></div>
+
+<a href="teacher-subject.html" class="back-btn">
+    ← Back to Subject
+</a>
+```
+
+</div>
+
+<script>
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const selectedClass = urlParams.get("class");
+    const selectedSubject = urlParams.get("subject");
+
+    if (selectedClass && selectedSubject) {
+        document.getElementById("classSubject").innerText =
+            "Class " + selectedClass + " • " + selectedSubject;
+    }
+
+    function addPaper() {
+
+        const paperName =
+            document.getElementById("paperName").value.trim();
+
+        const examType =
+            document.getElementById("examType").value;
+
+        const paperLink =
+            document.getElementById("paperLink").value.trim();
+
+        const description =
+            document.getElementById("paperDescription").value.trim();
+
+        if (paperName === "") {
+            alert("Please enter the exam paper name.");
+            return;
+        }
+
+        if (examType === "") {
+            alert("Please select the exam type.");
+            return;
+        }
+
+        if (paperLink === "") {
+            alert("Please enter the exam paper link.");
+            return;
+        }
+
+        const paperList =
+            document.getElementById("paperList");
+
+        const paper = document.createElement("div");
+
+        paper.className = "paper";
+
+        paper.innerHTML = `
+            <h3>📄 ${paperName}</h3>
+            <p><strong>Exam Type:</strong> ${examType}</p>
+            <p><strong>Description:</strong> ${
+                description || "No description added."
+            }</p>
+
+            <a href="${paperLink}" target="_blank">
+                📖 Open Exam Paper
+            </a>
+        `;
+
+        paperList.appendChild(paper);
+
+        document.getElementById("paperName").value = "";
+        document.getElementById("examType").value = "";
+        document.getElementById("paperLink").value = "";
+        document.getElementById("paperDescription").value = "";
+
+        alert("Exam paper added successfully! 📄");
+    }
+
+</script>
+
+</body>
+</html>
