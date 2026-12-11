@@ -118,8 +118,6 @@
         const message = document.getElementById("message");
         const button = document.getElementById("registerButton");
 
-        const API_URL = "http://127.0.0.1:5000";
-
         form.addEventListener("submit", async function(event) {
             event.preventDefault();
 
@@ -140,7 +138,7 @@
             message.textContent = "Creating your account...";
 
             try {
-                const response = await fetch(API_URL + "/register", {
+                const response = await fetch("/register", {
                     method: "POST",
                     credentials: "include",
                     headers: {
@@ -164,8 +162,7 @@
                     form.reset();
 
                     setTimeout(function() {
-                        window.location.href =
-                            "http://127.0.0.1:5000/student-login.html";
+                        window.location.href = "/student-login.html";
                     }, 1500);
 
                 } else {
@@ -177,7 +174,7 @@
             } catch (error) {
                 message.style.color = "#c62828";
                 message.textContent =
-                    "Cannot connect to the server. Please start Flask.";
+                    "Unable to connect to the server. Please try again.";
                 console.error(error);
 
             } finally {

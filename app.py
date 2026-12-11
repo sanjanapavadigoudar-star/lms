@@ -5,6 +5,8 @@ import bcrypt
 import os
 import hmac
 import uuid
+import shutil
+import tempfile
 from pathlib import Path
 from functools import wraps
 from datetime import datetime
@@ -13,7 +15,14 @@ app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = BASE_DIR / "templates"
-DATABASE = BASE_DIR / "school.db"
+DATABASE = Path(os.environ.get("DATABASE_PATH", BASE_DIR / "school.db"))
+
+if os.environ.get("VERCEL"):
+    DATABASE = Path(tempfile.gettempdir()) / "learning-platform-school.db"
+    bundled_database = BASE_DIR / "school.db"
+
+    if not DATABASE.exists() and bundled_database.exists():
+        shutil.copy2(bundled_database, DATABASE)
 
 app.config["SECRET_KEY"] = os.environ.get(
     "FLASK_SECRET_KEY",
@@ -198,6 +207,10 @@ def create_table():
 
     finally:
         connection.close()
+
+
+if os.environ.get("VERCEL"):
+    create_table()
 
 
 # --------------------------------------------------

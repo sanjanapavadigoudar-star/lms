@@ -110,23 +110,21 @@
 
         </form>
 
-        <a href="http://127.0.0.1:5000/student-register.html">
+        <a href="/student-register.html">
             New student? Create an account
         </a>
 
-        <a href="http://127.0.0.1:5000/forgot-password.html">
+        <a href="/forgot-password.html">
             Forgot Password?
         </a>
 
-        <a href="http://127.0.0.1:5000/">
+        <a href="/">
             ← Back to Home
         </a>
 
     </div>
 
     <script>
-        const API_URL = "http://127.0.0.1:5000";
-
         const form = document.getElementById("loginForm");
         const message = document.getElementById("message");
         const button = document.getElementById("loginButton");
@@ -149,7 +147,7 @@
 
             try {
 
-                const response = await fetch(API_URL + "/login", {
+                const response = await fetch("/login", {
 
                     method: "POST",
 
@@ -179,7 +177,7 @@
 
                 if (result.role !== "student") {
 
-                    await fetch(API_URL + "/logout", {
+                    await fetch("/logout", {
                         method: "POST",
                         credentials: "include"
                     });
@@ -193,15 +191,14 @@
                 message.style.color = "green";
                 message.textContent = "Login successful!";
 
-                window.location.href =
-                    API_URL + "/student-dashboard.html";
+                window.location.href = "/student-dashboard.html";
 
             } catch (error) {
 
                 message.style.color = "#c62828";
 
                 message.textContent =
-                    "Cannot connect to the server. Please start Flask.";
+                    "Unable to connect to the server. Please try again.";
 
                 console.error("Login error:", error);
 
