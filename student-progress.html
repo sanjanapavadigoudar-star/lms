@@ -60,6 +60,20 @@
     </section>
 
     <section class="panel">
+        <h2>Quiz Results</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Class</th><th>Subject</th><th>Score</th><th>Percentage</th><th>Date</th></tr>
+                </thead>
+                <tbody id="quizRows">
+                    <tr><td colspan="5" class="empty">No quiz results yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
         <h2>Attendance Records</h2>
         <p id="message" role="status"></p>
         <div class="table-wrap">
@@ -77,6 +91,7 @@
 <script>
     const videoProgress = document.getElementById("videoProgress");
     const attendanceRows = document.getElementById("attendanceRows");
+    const quizRows = document.getElementById("quizRows");
     const message = document.getElementById("message");
 
     function formatDuration(seconds) {
@@ -140,6 +155,48 @@
         });
     }
 
+    function renderQuizResults(username) {
+        const prefix = "svlp_quiz_result:" + username + ":";
+        const records = [];
+
+        for (let index = 0; index < localStorage.length; index++) {
+            const key = localStorage.key(index);
+            if (!key || !key.startsWith(prefix)) {
+                continue;
+            }
+
+            try {
+                const record = JSON.parse(localStorage.getItem(key));
+                if (record && record.subject) {
+                    records.push(record);
+                }
+            } catch {
+                continue;
+            }
+        }
+
+        records.sort((left, right) =>
+            (right.submittedAt || "").localeCompare(left.submittedAt || "")
+        );
+
+        if (!records.length) {
+            return;
+        }
+
+        quizRows.replaceChildren();
+        records.forEach(record => {
+            const row = quizRows.insertRow();
+            row.insertCell().textContent = "Class " + record.className;
+            row.insertCell().textContent = record.subject;
+            row.insertCell().textContent =
+                record.score + " / " + record.total;
+            row.insertCell().textContent =
+                record.percentage + "%";
+            row.insertCell().textContent =
+                new Date(record.submittedAt).toLocaleDateString();
+        });
+    }
+
     async function loadAttendance() {
         try {
             const response = await fetch("/api/student/attendance", {
@@ -190,6 +247,7 @@
             }
 
             renderVideoProgress(student.username);
+            renderQuizResults(student.username);
             await loadAttendance();
         } catch (error) {
             message.textContent = error.message;

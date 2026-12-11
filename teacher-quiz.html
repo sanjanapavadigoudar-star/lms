@@ -98,6 +98,20 @@
             text-decoration: none;
             font-weight: bold;
         }
+
+        .video-source {
+            background: #eaf2ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .video-source a {
+            color: #1565c0;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -117,6 +131,13 @@
             <h2 id="subjectTitle">Subject</h2>
 
             <h3>Quiz Creation</h3>
+
+            <div id="videoSource" class="video-source" hidden>
+                <strong>MCQs from linked video:</strong>
+                <a href="https://youtu.be/F8pn_iH4r28" target="_blank" rel="noopener noreferrer">
+                    ವಂದನೆ | 1ನೇ ತರಗತಿ ಕನ್ನಡ
+                </a>
+            </div>
 
         </div>
 
@@ -280,7 +301,84 @@
         }
 
 
+        const quizStorageKey =
+            "svlp_teacher_quiz:" +
+            selectedClass + ":" +
+            selectedSubject;
+
+        const vandaneVideoQuestions = [
+            {
+                question: "ಈ ವಿಡಿಯೋದಲ್ಲಿ ಅಭ್ಯಾಸ ಮಾಡುವ ಕವಿತೆಯ ಹೆಸರು ಏನು?",
+                optionA: "ವಂದನೆ",
+                optionB: "ಹೂದೋಟ",
+                optionC: "ಹಕ್ಕಿ",
+                optionD: "ಕನ್ನಡ",
+                correctAnswer: "A"
+            },
+            {
+                question: "ಈ ವಂದನೆ ಕವಿತೆಯ ಅಭ್ಯಾಸ ಯಾವ ತರಗತಿಗೆ ಆಗಿದೆ?",
+                optionA: "1ನೇ ತರಗತಿ",
+                optionB: "2ನೇ ತರಗತಿ",
+                optionC: "3ನೇ ತರಗತಿ",
+                optionD: "4ನೇ ತರಗತಿ",
+                correctAnswer: "A"
+            },
+            {
+                question: "ವಿಡಿಯೋದ ಭಾಷೆ ಯಾವುದು?",
+                optionA: "ಇಂಗ್ಲಿಷ್",
+                optionB: "ಹಿಂದಿ",
+                optionC: "ಕನ್ನಡ",
+                optionD: "ತಮಿಳು",
+                correctAnswer: "C"
+            },
+            {
+                question: "“ವಂದನೆ” ಎಂಬ ಪದದ ಅರ್ಥ ಯಾವುದು?",
+                optionA: "ನಮಸ್ಕಾರ ಅಥವಾ ಅಭಿನಂದನೆ",
+                optionB: "ಹಾಡು",
+                optionC: "ನೃತ್ಯ",
+                optionD: "ಓದು",
+                correctAnswer: "A"
+            },
+            {
+                question: "ಈ ವಿಡಿಯೋದಲ್ಲಿ ವಿದ್ಯಾರ್ಥಿಗಳು ಯಾವುದನ್ನು ಅಭ್ಯಾಸ ಮಾಡುತ್ತಾರೆ?",
+                optionA: "ವಂದನೆ ಕವಿತೆ",
+                optionB: "ಗಣಿತ ಸಮಸ್ಯೆಗಳು",
+                optionC: "ವಿಜ್ಞಾನ ಪ್ರಯೋಗ",
+                optionD: "ಇಂಗ್ಲಿಷ್ ಕಥೆ",
+                correctAnswer: "A"
+            }
+        ];
+
         let questions = [];
+
+        function loadQuestions() {
+            const savedQuestions = localStorage.getItem(quizStorageKey);
+
+            if (savedQuestions) {
+                try {
+                    const parsedQuestions = JSON.parse(savedQuestions);
+                    if (Array.isArray(parsedQuestions)) {
+                        questions = parsedQuestions;
+                        displayQuestions();
+                        return;
+                    }
+                } catch {
+                    localStorage.removeItem(quizStorageKey);
+                }
+            }
+
+            if (
+                selectedClass === "1" &&
+                selectedSubject &&
+                selectedSubject.toLowerCase() === "kannada"
+            ) {
+                questions = vandaneVideoQuestions.map(question => ({
+                    ...question
+                }));
+                document.getElementById("videoSource").hidden = false;
+                displayQuestions();
+            }
+        }
 
 
         function addQuestion() {
@@ -420,11 +518,18 @@
             }
 
 
+            localStorage.setItem(
+                quizStorageKey,
+                JSON.stringify(questions)
+            );
+
             alert(
                 "Quiz saved successfully! ✅"
             );
 
         }
+
+        loadQuestions();
 
     </script>
 

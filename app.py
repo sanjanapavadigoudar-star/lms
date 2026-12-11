@@ -304,6 +304,7 @@ allowed_pages = {
     "student-dashboard.html",
     "student-profile.html",
     "student-progress.html",
+    "student-quiz.html",
     "parent-login.html",
     "parent-dashboard.html",
     "classes.html",
@@ -397,6 +398,17 @@ def serve_page(filename):
             return jsonify({"error": "Access denied."}), 403
 
     if filename == "student-progress.html":
+
+        if not session.get("user_id"):
+            return send_from_directory(
+                BASE_DIR, "student-login.html"
+            )
+
+        if session.get("role") != "student":
+            session.clear()
+            return redirect("/student-login.html")
+
+    if filename == "student-quiz.html":
 
         if not session.get("user_id"):
             return send_from_directory(

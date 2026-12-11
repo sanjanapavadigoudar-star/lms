@@ -38,6 +38,15 @@
             background: #1976d2;
         }
 
+        .quiz-button {
+            background: #16a34a;
+            margin-left: 8px;
+        }
+
+        .quiz-button:hover {
+            background: #15803d;
+        }
+
         .back {
             margin-top: 20px;
             display: inline-block;
@@ -109,6 +118,10 @@
 
     <br>
 
+    <button class="quiz-button" onclick="openQuiz()">
+        ❓ Take Subject Quiz
+    </button>
+
     <a class="back" href="subjects.html">
         ← Back to Subjects
     </a>
@@ -143,6 +156,19 @@
             alert("Please select your class and subject first.");
 
             return;
+        }
+
+        function openQuiz() {
+            if (!selectedClass || !selectedSubject) {
+                alert("Please select your class and subject first.");
+                return;
+            }
+
+            window.location.href =
+                "student-quiz.html?class=" +
+                selectedClass +
+                "&subject=" +
+                encodeURIComponent(selectedSubject);
         }
 
         window.location.href =

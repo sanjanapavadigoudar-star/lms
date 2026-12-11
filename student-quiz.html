@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Quiz | Digital Learning</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fc; color: #1e293b; }
+        header { background: #2563eb; color: white; padding: 24px 6%; }
+        header h1 { margin: 0 0 6px; }
+        header p { margin: 0; color: #dbeafe; }
+        main { max-width: 850px; margin: 30px auto; padding: 0 18px; }
+        .back { display: inline-block; margin-bottom: 20px; color: #2563eb; text-decoration: none; }
+        .panel { background: white; padding: 24px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(15,23,42,.05); margin-bottom: 20px; }
+        .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        label { display: block; font-weight: bold; margin-bottom: 7px; }
+        select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 7px; background: white; }
+        .question { padding: 18px; margin-bottom: 16px; border: 1px solid #e2e8f0; border-radius: 10px; }
+        .question h3 { margin-top: 0; }
+        .option { display: block; padding: 10px; margin-top: 8px; border-radius: 7px; cursor: pointer; }
+        .option:hover { background: #eff6ff; }
+        .option input { margin-right: 8px; }
+        button { border: none; border-radius: 8px; padding: 12px 20px; background: #2563eb; color: white; cursor: pointer; font-size: 15px; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        #message { min-height: 22px; color: #b42318; }
+        #result { display: none; text-align: center; font-size: 20px; color: #166534; font-weight: bold; }
+        .empty { color: #64748b; text-align: center; padding: 24px 0; }
+        @media (max-width: 600px) {
+            .filters { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>❓ Student Quiz</h1>
+    <p>Answer the questions prepared by your teacher</p>
+</header>
+<main>
+    <a class="back" href="student-dashboard.html">← Back to Student Dashboard</a>
+
+    <section class="panel">
+        <div class="filters">
+            <div>
+                <label for="classSelect">Class</label>
+                <select id="classSelect">
+                    <option value="">Select class</option>
+                    <option value="1">1st Standard</option>
+                    <option value="2">2nd Standard</option>
+                    <option value="3">3rd Standard</option>
+                    <option value="4">4th Standard</option>
+                    <option value="5">5th Standard</option>
+                    <option value="6">6th Standard</option>
+                    <option value="7">7th Standard</option>
+                    <option value="8">8th Standard</option>
+                </select>
+            </div>
+            <div>
+                <label for="subjectSelect">Subject</label>
+                <select id="subjectSelect">
+                    <option value="">Select subject</option>
+                    <option value="Kannada">Kannada</option>
+                    <option value="English">English</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="Social Science">Social Science</option>
+                </select>
+            </div>
+        </div>
+        <p id="message" role="status"></p>
+    </section>
+
+    <section class="panel">
+        <div id="quizQuestions">
+            <p class="empty">Select a class and subject to load the quiz.</p>
+        </div>
+        <p id="result" role="status"></p>
+        <button id="submitButton" type="button" disabled>Submit Answers</button>
+    </section>
+</main>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const classSelect = document.getElementById("classSelect");
+    const subjectSelect = document.getElementById("subjectSelect");
+    const quizQuestions = document.getElementById("quizQuestions");
+    const submitButton = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
+    let questions = [];
+    let studentUsername = "";
+
+    classSelect.value = params.get("class") || "";
+    subjectSelect.value = params.get("subject") || "";
+
+    function loadQuiz() {
+        const className = classSelect.value;
+        const subjectName = subjectSelect.value;
+        result.style.display = "none";
+        message.textContent = "";
+
+        if (!className || !subjectName) {
+            quizQuestions.innerHTML =
+                '<p class="empty">Select a class and subject to load the quiz.</p>';
+            submitButton.disabled = true;
+            return;
+        }
+
+        const key = "svlp_teacher_quiz:" + className + ":" + subjectName;
+        const savedQuiz = localStorage.getItem(key);
+
+        if (!savedQuiz) {
+            quizQuestions.innerHTML =
+                '<p class="empty">No quiz has been saved for this class and subject.</p>';
+            submitButton.disabled = true;
+            return;
+        }
+
+        try {
+            questions = JSON.parse(savedQuiz);
+        } catch {
+            questions = [];
+        }
+
+        if (!Array.isArray(questions) || questions.length === 0) {
+            quizQuestions.innerHTML =
+                '<p class="empty">No quiz questions are available.</p>';
+            submitButton.disabled = true;
+            return;
+        }
+
+        quizQuestions.replaceChildren();
+        questions.forEach((item, index) => {
+            const question = document.createElement("div");
+            question.className = "question";
+            question.innerHTML = `
+                <h3>Question ${index + 1}</h3>
+                <p>${item.question}</p>
+                ${["A", "B", "C", "D"].map(letter => `
+                    <label class="option">
+                        <input type="radio" name="question-${index}" value="${letter}">
+                        ${letter}. ${item["option" + letter]}
+                    </label>
+                `).join("")}
+            `;
+            quizQuestions.appendChild(question);
+        });
+        submitButton.disabled = false;
+    }
+
+    submitButton.addEventListener("click", () => {
+        let answered = 0;
+        let score = 0;
+
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(
+                `input[name="question-${index}"]:checked`
+            );
+
+            if (selected) {
+                answered++;
+                if (selected.value === item.correctAnswer) {
+                    score++;
+                }
+            }
+        });
+
+        if (answered !== questions.length) {
+            message.textContent =
+                "Please answer every question before submitting.";
+            result.style.display = "none";
+            return;
+        }
+
+        message.textContent = "";
+        result.style.display = "block";
+        result.textContent =
+            "Your score: " + score + " / " + questions.length;
+
+        const quizResult = {
+            className: classSelect.value,
+            subject: subjectSelect.value,
+            score,
+            total: questions.length,
+            percentage: Math.round(
+                (score / questions.length) * 100
+            ),
+            submittedAt: new Date().toISOString()
+        };
+
+        localStorage.setItem(
+            "svlp_quiz_result:" +
+            studentUsername + ":" +
+            quizResult.className + ":" +
+            quizResult.subject,
+            JSON.stringify(quizResult)
+        );
+    });
+
+    async function loadStudentUsername() {
+        try {
+            const response = await fetch("/api/student/me", {
+                credentials: "same-origin"
+            });
+            const student = await response.json();
+
+            if (response.ok) {
+                studentUsername = student.username;
+            }
+        } catch {
+            studentUsername = "";
+        }
+    }
+
+    classSelect.addEventListener("change", loadQuiz);
+    subjectSelect.addEventListener("change", loadQuiz);
+    loadStudentUsername().then(loadQuiz);
+</script>
+</body>
+</html>
