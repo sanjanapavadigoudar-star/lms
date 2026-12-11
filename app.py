@@ -284,6 +284,8 @@ allowed_pages = {
     "student-login.html",
     "student-register.html",
     "student-dashboard.html",
+    "parent-login.html",
+    "parent-dashboard.html",
     "classes.html",
     "subjects.html",
     "chapters.html",
@@ -351,6 +353,16 @@ def serve_page(filename):
             )
 
         if session.get("role") != "student":
+            return jsonify({"error": "Access denied."}), 403
+
+    if filename == "parent-dashboard.html":
+
+        if not session.get("user_id"):
+            return send_from_directory(
+                BASE_DIR, "parent-login.html"
+            )
+
+        if session.get("role") != "parent":
             return jsonify({"error": "Access denied."}), 403
 
     teacher_pages = {
@@ -641,6 +653,129 @@ def login():
     return jsonify({
         "message": "Login successful.",
         "role": user["role"]
+    }), 200
+
+
+# --------------------------------------------------
+# PARENT LOGIN
+# --------------------------------------------------
+
+@app.route("/parent-login", methods=["POST"])
+def parent_login():
+
+    data = request.get_json(silent=True) or {}
+    student_username = data.get("student_username")
+    parent_mobile = data.get("parent_mobile")
+
+    if (
+        not isinstance(student_username, str)
+        or not isinstance(parent_mobile, str)
+    ):
+        return jsonify({
+            "error": "Please enter the student username and parent mobile number."
+        }), 400
+
+    student_username = student_username.strip()
+    mobile_digits = "".join(
+        character for character in parent_mobile
+        if character.isdigit()
+    )
+
+    if not student_username or not mobile_digits:
+        return jsonify({
+            "error": "Please enter the student username and parent mobile number."
+        }), 400
+
+    connection = get_db()
+
+    try:
+        student = connection.execute("""
+            SELECT
+                users.id,
+                users.username,
+                users.full_name,
+                students.class_standard,
+                students.roll_number,
+                students.parent_name,
+                students.parent_mobile,
+                students.parent_email
+            FROM students
+            JOIN users ON users.id = students.user_id
+            WHERE users.username = ? AND users.role = 'student'
+        """, (student_username,)).fetchone()
+
+    finally:
+        connection.close()
+
+    if student is None:
+        return jsonify({
+            "error": "Invalid student username or parent mobile number."
+        }), 401
+
+    registered_digits = "".join(
+        character for character in student["parent_mobile"]
+        if character.isdigit()
+    )
+
+    if not hmac.compare_digest(mobile_digits, registered_digits):
+        return jsonify({
+            "error": "Invalid student username or parent mobile number."
+        }), 401
+
+    session.clear()
+    session["user_id"] = student["id"]
+    session["parent_student_id"] = student["id"]
+    session["username"] = student["username"]
+    session["role"] = "parent"
+
+    return jsonify({
+        "message": "Parent login successful."
+    }), 200
+
+
+# --------------------------------------------------
+# PARENT DETAILS
+# --------------------------------------------------
+
+@app.route("/api/parent/student", methods=["GET"])
+@login_required("parent")
+def parent_student_details():
+
+    connection = get_db()
+
+    try:
+        student = connection.execute("""
+            SELECT
+                users.username,
+                users.full_name,
+                students.class_standard,
+                students.roll_number,
+                students.parent_name,
+                students.parent_mobile,
+                students.parent_email
+            FROM students
+            JOIN users ON users.id = students.user_id
+            WHERE students.user_id = ?
+        """, (session["parent_student_id"],)).fetchone()
+
+    finally:
+        connection.close()
+
+    if student is None:
+        return jsonify({
+            "error": "Student details not found."
+        }), 404
+
+    return jsonify({
+        "student": {
+            "username": student["username"],
+            "full_name": student["full_name"],
+            "class_standard": student["class_standard"],
+            "roll_number": student["roll_number"],
+            "parent_name": student["parent_name"],
+            "parent_mobile": student["parent_mobile"],
+            "parent_email": student["parent_email"]
+        }
     }), 200
 
 

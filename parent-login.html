@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Login | Digital Learning Platform</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fc;
+            color: #1e293b;
+        }
+        .login-card {
+            width: min(100%, 430px);
+            padding: 32px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+        }
+        h1 { margin: 0 0 8px; color: #2563eb; }
+        .subtitle { margin: 0 0 24px; color: #64748b; }
+        label { display: block; margin: 16px 0 7px; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:disabled { cursor: wait; opacity: 0.7; }
+        #message { min-height: 20px; color: #b91c1c; }
+        a { display: block; margin-top: 18px; color: #2563eb; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <h1>Parent Login</h1>
+        <p class="subtitle">Use the details registered by your child's school.</p>
+
+        <form id="parentLoginForm">
+            <label for="studentUsername">Student Username</label>
+            <input id="studentUsername" name="student_username" autocomplete="username" required>
+
+            <label for="parentMobile">Parent Mobile Number</label>
+            <input id="parentMobile" name="parent_mobile" type="tel" autocomplete="tel" required>
+
+            <p id="message" role="alert"></p>
+            <button id="loginButton" type="submit">Login</button>
+        </form>
+
+        <a href="/">← Back to Home</a>
+    </main>
+
+    <script>
+        const form = document.getElementById("parentLoginForm");
+        const message = document.getElementById("message");
+        const button = document.getElementById("loginButton");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            message.textContent = "";
+            button.disabled = true;
+
+            try {
+                const response = await fetch("/parent-login", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        student_username:
+                            document.getElementById("studentUsername").value.trim(),
+                        parent_mobile:
+                            document.getElementById("parentMobile").value.trim()
+                    })
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.error || "Login failed. Please try again."
+                    );
+                }
+
+                window.location.href = "/parent-dashboard.html";
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
