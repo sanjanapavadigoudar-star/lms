@@ -221,8 +221,8 @@
         Mark Present or Absent for every student before saving.
     </p>
 
-    <a href="teacher-dashboard.html" class="back-btn">
-        ← Back to Teacher Dashboard
+    <a id="backButton" href="teacher-dashboard.html" class="back-btn">
+        ← Back to Subjects
     </a>
 
 </main>
@@ -235,6 +235,20 @@ const message = document.getElementById("message");
 const loadButton = document.getElementById("loadButton");
 const saveButton = document.getElementById("saveButton");
 const heading = document.getElementById("classSubject");
+const urlParams = new URLSearchParams(window.location.search);
+const selectedClass = urlParams.get("class");
+const selectedSubject = urlParams.get("subject");
+
+if (selectedClass) {
+    classSelect.value = selectedClass;
+    heading.textContent = "Class " + selectedClass +
+        (selectedSubject ? " • " + selectedSubject : "");
+    document.getElementById("backButton").href =
+        "teacher-activities.html?class=" +
+        encodeURIComponent(selectedClass) +
+        "&subject=" +
+        encodeURIComponent(selectedSubject || "General");
+}
 
 let students = [];
 

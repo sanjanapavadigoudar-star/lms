@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Administration | SVLP</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #f3f6fc; color: #26334d; }
+        header { background: #263f70; color: white; padding: 22px 6%; }
+        header h1 { font-size: 24px; }
+        header p { margin-top: 7px; color: #dce6ff; }
+        main { max-width: 1100px; margin: 30px auto; padding: 0 18px; }
+        .back { display: inline-block; margin-bottom: 20px; color: #3867d6; text-decoration: none; }
+        .panel { background: white; padding: 25px; border-radius: 13px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,.05); }
+        h2 { margin-bottom: 20px; color: #263f70; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+        label { display: block; margin-bottom: 7px; font-weight: bold; font-size: 14px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccd4e0; border-radius: 7px; font-size: 14px; background: white; }
+        input:focus, select:focus { outline: none; border-color: #3867d6; }
+        .full { grid-column: 1 / -1; }
+        button { background: #3867d6; color: white; border: none; padding: 12px 20px; border-radius: 7px; font-size: 15px; cursor: pointer; }
+        button:hover { background: #244da9; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        #message { margin-top: 15px; min-height: 20px; }
+        .toolbar { display: flex; justify-content: space-between; align-items: end; gap: 15px; margin-bottom: 18px; }
+        .toolbar div { min-width: 260px; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { text-align: left; padding: 13px; border-bottom: 1px solid #e5eaf2; font-size: 14px; }
+        th { background: #edf2fc; }
+        .empty { color: #718096; text-align: center; padding: 25px; }
+        @media (max-width: 650px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full { grid-column: 1; }
+            .toolbar { align-items: stretch; flex-direction: column; }
+            .toolbar div { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>👩‍🏫 SVLP Teacher Administration</h1>
+    <p>Add and manage teacher accounts across all schools</p>
+</header>
+<main>
+    <a href="/svlp-admin-dashboard.html" class="back">← Back to Main Admin Dashboard</a>
+
+    <section class="panel">
+        <h2>Add Teacher</h2>
+        <form id="teacherForm">
+            <div class="form-grid">
+                <div>
+                    <label for="schoolId">School *</label>
+                    <select id="schoolId" required><option value="">Loading schools...</option></select>
+                </div>
+                <div>
+                    <label for="teacherName">Full Name *</label>
+                    <input id="teacherName" maxlength="100" required>
+                </div>
+                <div>
+                    <label for="teacherEmail">Email Address *</label>
+                    <input id="teacherEmail" type="email" maxlength="254" required>
+                </div>
+                <div>
+                    <label for="teacherUsername">Username *</label>
+                    <input id="teacherUsername" maxlength="50" required>
+                </div>
+                <div>
+                    <label for="teacherPassword">Temporary Password *</label>
+                    <input id="teacherPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                </div>
+                <div>
+                    <label for="teacherClass">Assigned Class *</label>
+                    <select id="teacherClass" required>
+                        <option value="">Select class</option>
+                        <option value="1">1st Standard</option>
+                        <option value="2">2nd Standard</option>
+                        <option value="3">3rd Standard</option>
+                        <option value="4">4th Standard</option>
+                        <option value="5">5th Standard</option>
+                        <option value="6">6th Standard</option>
+                        <option value="7">7th Standard</option>
+                        <option value="8">8th Standard</option>
+                    </select>
+                </div>
+                <div class="full">
+                    <button id="saveButton" type="submit">Add Teacher</button>
+                </div>
+            </div>
+            <p id="message" role="status"></p>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="toolbar">
+            <h2>Registered Teachers</h2>
+            <div>
+                <label for="schoolFilter">Filter by school</label>
+                <select id="schoolFilter"><option value="">All schools</option></select>
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Teacher</th>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th>School</th>
+                        <th>Class</th>
+                    </tr>
+                </thead>
+                <tbody id="teacherList">
+                    <tr><td colspan="5" class="empty">Loading teachers...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script>
+    const form = document.getElementById("teacherForm");
+    const message = document.getElementById("message");
+    const saveButton = document.getElementById("saveButton");
+    const schoolId = document.getElementById("schoolId");
+    const schoolFilter = document.getElementById("schoolFilter");
+    const teacherList = document.getElementById("teacherList");
+
+    async function readResponse(response) {
+        const text = await response.text();
+        try {
+            return JSON.parse(text);
+        } catch {
+            throw new Error("Server returned an invalid response.");
+        }
+    }
+
+    function addSchoolOptions(select, schools) {
+        const placeholder = select === schoolId ? "Select school" : "All schools";
+        select.replaceChildren(new Option(placeholder, ""));
+        schools.forEach(school => {
+            select.add(new Option(
+                `${school.school_name} (${school.school_code})`,
+                school.id
+            ));
+        });
+    }
+
+    async function loadSchools() {
+        const response = await fetch("/api/svlp/schools", { credentials: "same-origin" });
+        const data = await readResponse(response);
+        if (!response.ok) throw new Error(data.error || "Unable to load schools.");
+
+        const schools = data.schools.filter(school => school.status === "active");
+        addSchoolOptions(schoolId, schools);
+        addSchoolOptions(schoolFilter, schools);
+        if (schools.length === 0) {
+            schoolId.disabled = true;
+            saveButton.disabled = true;
+            message.style.color = "#b42318";
+            message.textContent = "Add an active school before creating teacher accounts.";
+        }
+    }
+
+    async function loadTeachers() {
+        const query = schoolFilter.value ? `?school_id=${encodeURIComponent(schoolFilter.value)}` : "";
+        teacherList.innerHTML = '<tr><td colspan="5" class="empty">Loading teachers...</td></tr>';
+
+        try {
+            const response = await fetch(`/api/svlp/teachers${query}`, {
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: { "Cache-Control": "no-cache" }
+            });
+            const data = await readResponse(response);
+            if (!response.ok) throw new Error(data.error || "Unable to load teachers.");
+
+            teacherList.replaceChildren();
+            if (!data.teachers.length) {
+                teacherList.innerHTML = '<tr><td colspan="5" class="empty">No teachers found.</td></tr>';
+                return;
+            }
+
+            data.teachers.forEach(teacher => {
+                const row = teacherList.insertRow();
+                [
+                    teacher.full_name,
+                    teacher.email,
+                    teacher.username,
+                    `${teacher.school_name} (${teacher.school_code})`,
+                    `${teacher.class_name} Standard`
+                ].forEach(value => row.insertCell().textContent = value);
+            });
+        } catch (error) {
+            teacherList.innerHTML = `<tr><td colspan="5" class="empty">${error.message}</td></tr>`;
+        }
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        saveButton.disabled = true;
+        message.style.color = "#3867d6";
+        message.textContent = "Adding teacher...";
+
+        const payload = {
+            school_id: schoolId.value,
+            full_name: document.getElementById("teacherName").value.trim(),
+            email: document.getElementById("teacherEmail").value.trim(),
+            username: document.getElementById("teacherUsername").value.trim(),
+            password: document.getElementById("teacherPassword").value,
+            class_name: document.getElementById("teacherClass").value
+        };
+
+        try {
+            const response = await fetch("/api/svlp/teachers", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify(payload)
+            });
+            const data = await readResponse(response);
+            if (!response.ok) throw new Error(data.error || "Unable to add teacher.");
+
+            message.style.color = "green";
+            message.textContent = data.message;
+            schoolFilter.value = payload.school_id;
+            form.reset();
+            await loadTeachers();
+        } catch (error) {
+            message.style.color = "#b42318";
+            message.textContent = error.message;
+        } finally {
+            saveButton.disabled = schoolId.disabled;
+        }
+    });
+
+    schoolFilter.addEventListener("change", loadTeachers);
+
+    (async function initialize() {
+        try {
+            await loadSchools();
+            await loadTeachers();
+        } catch (error) {
+            message.style.color = "#b42318";
+            message.textContent = error.message;
+        }
+    })();
+</script>
+</body>
+</html>

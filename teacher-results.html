@@ -227,7 +227,7 @@
 
 </table>
 
-<a href="teacher-subject.html" class="back-btn">
+<a id="backButton" href="teacher-activities.html" class="back-btn">
     ← Back to Subject
 </a>
 ```
@@ -244,6 +244,11 @@
     if (selectedClass && selectedSubject) {
         document.getElementById("classSubject").innerText =
             "Class " + selectedClass + " • " + selectedSubject;
+        document.getElementById("backButton").href =
+            "teacher-activities.html?class=" +
+            encodeURIComponent(selectedClass) +
+            "&subject=" +
+            encodeURIComponent(selectedSubject);
     }
 
     function addResult() {

@@ -1,5 +1,5 @@
 
-from flask import Flask, request, jsonify, session, send_from_directory
+from flask import Flask, request, jsonify, session, send_from_directory, redirect
 import sqlite3
 import bcrypt
 import os
@@ -145,6 +145,24 @@ def create_table():
             )
         """)
 
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS teachers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL UNIQUE,
+                school_db_id INTEGER NOT NULL,
+                class_standard INTEGER NOT NULL
+                    CHECK (class_standard BETWEEN 1 AND 8),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id),
+                FOREIGN KEY (school_db_id) REFERENCES schools(id)
+            )
+        """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_teachers_school_class
+            ON teachers(school_db_id, class_standard)
+        """)
+
         student_columns = [
             row["name"] for row in
             connection.execute("PRAGMA table_info(students)").fetchall()
@@ -284,6 +302,8 @@ allowed_pages = {
     "student-login.html",
     "student-register.html",
     "student-dashboard.html",
+    "student-profile.html",
+    "student-progress.html",
     "parent-login.html",
     "parent-dashboard.html",
     "classes.html",
@@ -302,6 +322,7 @@ allowed_pages = {
     "teacher-results.html",
     "teacher-students.html",
     "teacher-subjects.html",
+    "teacher-activities.html",
     "teacher-videos.html",
     "school-login.html",
     "school-dashboard.html",
@@ -311,7 +332,8 @@ allowed_pages = {
     "school-classes.html",
     "svlp-admin-login.html",
     "svlp-admin-dashboard.html",
-    "svlp-admin-schools.html"
+    "svlp-admin-schools.html",
+    "svlp-admin-teachers.html"
 }
 
 
@@ -327,6 +349,15 @@ allowed_pages = {
 @app.route("/")
 def home():
     return send_from_directory(BASE_DIR, "index.html")
+
+
+# --------------------------------------------------
+# TEACHER DASHBOARD ALIAS
+# --------------------------------------------------
+
+@app.route("/teacher-dashboard")
+def teacher_dashboard_alias():
+    return redirect("/teacher-dashboard.html")
 
 
 
@@ -349,11 +380,32 @@ def serve_page(filename):
 
         if not session.get("user_id"):
             return send_from_directory(
-                TEMPLATES_DIR, "student-login.html"
+                BASE_DIR, "student-login.html"
             )
 
         if session.get("role") != "student":
             return jsonify({"error": "Access denied."}), 403
+
+    if filename == "student-profile.html":
+
+        if not session.get("user_id"):
+            return send_from_directory(
+                BASE_DIR, "student-login.html"
+            )
+
+        if session.get("role") != "student":
+            return jsonify({"error": "Access denied."}), 403
+
+    if filename == "student-progress.html":
+
+        if not session.get("user_id"):
+            return send_from_directory(
+                BASE_DIR, "student-login.html"
+            )
+
+        if session.get("role") != "student":
+            session.clear()
+            return redirect("/student-login.html")
 
     if filename == "parent-dashboard.html":
 
@@ -376,6 +428,7 @@ def serve_page(filename):
         "teacher-results.html",
         "teacher-students.html",
         "teacher-subjects.html",
+        "teacher-activities.html",
         "teacher-videos.html"
     }
 
@@ -383,7 +436,7 @@ def serve_page(filename):
 
         if not session.get("user_id"):
             return send_from_directory(
-                TEMPLATES_DIR, "teacher-login.html"
+                BASE_DIR, "teacher-login.html"
             )
 
         if session.get("role") != "teacher":
@@ -401,7 +454,7 @@ def serve_page(filename):
 
         if not session.get("user_id"):
             return send_from_directory(
-                TEMPLATES_DIR, "school-login.html"
+                BASE_DIR, "school-login.html"
             )
 
         if session.get("role") != "school_admin":
@@ -409,14 +462,15 @@ def serve_page(filename):
 
     main_admin_pages = {
         "svlp-admin-dashboard.html",
-        "svlp-admin-schools.html"
+        "svlp-admin-schools.html",
+        "svlp-admin-teachers.html"
     }
 
     if filename in main_admin_pages:
 
         if not session.get("user_id"):
             return send_from_directory(
-                TEMPLATES_DIR, "svlp-admin-login.html"
+                BASE_DIR, "svlp-admin-login.html"
             )
 
         if session.get("role") != "svlp_admin":
@@ -780,6 +834,56 @@ def parent_student_details():
 
 
 # --------------------------------------------------
+# PARENT STUDENT ATTENDANCE
+# --------------------------------------------------
+
+@app.route("/api/parent/attendance", methods=["GET"])
+@login_required("parent")
+def parent_student_attendance():
+
+    connection = get_db()
+
+    try:
+        records = connection.execute("""
+            SELECT
+                attendance_date,
+                status,
+                class_standard
+            FROM attendance
+            WHERE student_id = ?
+            ORDER BY attendance_date DESC
+        """, (session.get("parent_student_id"),)).fetchall()
+
+        attendance_records = [
+            dict(record) for record in records
+        ]
+        present_count = sum(
+            record["status"] == "Present"
+            for record in attendance_records
+        )
+        absent_count = sum(
+            record["status"] == "Absent"
+            for record in attendance_records
+        )
+        total_count = len(attendance_records)
+
+        return jsonify({
+            "attendance": attendance_records,
+            "summary": {
+                "present": present_count,
+                "absent": absent_count,
+                "total": total_count,
+                "percentage": round(
+                    (present_count / total_count) * 100
+                ) if total_count else 0
+            }
+        }), 200
+
+    finally:
+        connection.close()
+
+
+# --------------------------------------------------
 # SVLP MAIN ADMIN LOGIN
 # --------------------------------------------------
 
@@ -972,6 +1076,224 @@ def get_schools():
         return jsonify({
             "schools": [
                 dict(school) for school in schools
+            ]
+        }), 200
+
+    finally:
+        connection.close()
+
+
+# --------------------------------------------------
+# SHARED TEACHER ACCOUNT CREATION
+# --------------------------------------------------
+
+def create_teacher(data, school_db_id):
+
+    full_name = data.get("full_name")
+    email = data.get("email")
+    username = data.get("username")
+    password = data.get("password")
+    class_name = data.get("class_name")
+
+    required_values = (
+        full_name,
+        email,
+        username,
+        password,
+        class_name
+    )
+
+    if not all(
+        isinstance(value, str)
+        for value in required_values
+    ):
+        return jsonify({
+            "error": "Please fill in all required teacher fields."
+        }), 400
+
+    full_name = full_name.strip()
+    email = email.strip().lower()
+    username = username.strip()
+
+    try:
+        class_standard = int(class_name)
+    except (ValueError, TypeError):
+        return jsonify({
+            "error": "Select a class from 1 to 8."
+        }), 400
+
+    if not full_name or len(full_name) > 100:
+        return jsonify({
+            "error": "Enter a valid teacher name."
+        }), 400
+
+    if (
+        not email
+        or len(email) > 254
+        or "@" not in email
+        or "." not in email.split("@")[-1]
+    ):
+        return jsonify({
+            "error": "Enter a valid email address."
+        }), 400
+
+    if not username or len(username) > 50:
+        return jsonify({
+            "error": "Username must contain 1 to 50 characters."
+        }), 400
+
+    if (
+        len(password) < 8
+        or len(password.encode("utf-8")) > 72
+    ):
+        return jsonify({
+            "error": "Password must be at least 8 characters."
+        }), 400
+
+    if class_standard < 1 or class_standard > 8:
+        return jsonify({
+            "error": "Class must be between 1 and 8."
+        }), 400
+
+    password_hash = bcrypt.hashpw(
+        password.encode("utf-8"),
+        bcrypt.gensalt()
+    )
+
+    connection = get_db()
+
+    try:
+        with connection:
+            school = connection.execute("""
+                SELECT id, school_name, school_code
+                FROM schools
+                WHERE id = ? AND status = 'active'
+            """, (school_db_id,)).fetchone()
+
+            if school is None:
+                return jsonify({
+                    "error": "The selected school is not active."
+                }), 403
+
+            cursor = connection.execute("""
+                INSERT INTO users
+                (username, password_hash, role, full_name, email)
+                VALUES (?, ?, 'teacher', ?, ?)
+            """, (
+                username,
+                password_hash,
+                full_name,
+                email
+            ))
+
+            teacher_user_id = cursor.lastrowid
+
+            connection.execute("""
+                INSERT INTO teachers
+                (user_id, school_db_id, class_standard)
+                VALUES (?, ?, ?)
+            """, (
+                teacher_user_id,
+                school_db_id,
+                class_standard
+            ))
+
+        return jsonify({
+            "message": "Teacher added successfully. Teacher login account created.",
+            "teacher": {
+                "user_id": teacher_user_id,
+                "full_name": full_name,
+                "email": email,
+                "username": username,
+                "school_db_id": school_db_id,
+                "school_name": school["school_name"],
+                "school_code": school["school_code"],
+                "class_standard": class_standard,
+                "class_name": class_standard
+            }
+        }), 201
+
+    except sqlite3.IntegrityError:
+        return jsonify({
+            "error": "Username or email already exists."
+        }), 409
+
+    finally:
+        connection.close()
+
+
+# --------------------------------------------------
+# SVLP MAIN ADMIN: ADD TEACHER
+# --------------------------------------------------
+
+@app.route("/api/svlp/teachers", methods=["POST"])
+@login_required("svlp_admin")
+def svlp_add_teacher():
+
+    data = request.get_json(silent=True) or {}
+    school_db_id = data.get("school_id")
+
+    try:
+        school_db_id = int(school_db_id)
+    except (ValueError, TypeError):
+        return jsonify({
+            "error": "Select a valid school."
+        }), 400
+
+    return create_teacher(data, school_db_id)
+
+
+# --------------------------------------------------
+# SVLP MAIN ADMIN: VIEW TEACHERS
+# --------------------------------------------------
+
+@app.route("/api/svlp/teachers", methods=["GET"])
+@login_required("svlp_admin")
+def svlp_get_teachers():
+
+    school_value = request.args.get("school_id", "").strip()
+    parameters = []
+    school_filter = ""
+
+    if school_value:
+        try:
+            school_db_id = int(school_value)
+        except ValueError:
+            return jsonify({
+                "error": "School ID must be a number."
+            }), 400
+
+        school_filter = " AND teachers.school_db_id = ?"
+        parameters.append(school_db_id)
+
+    connection = get_db()
+
+    try:
+        teachers = connection.execute("""
+            SELECT
+                users.id AS user_id,
+                users.full_name,
+                users.email,
+                users.username,
+                teachers.id AS teacher_id,
+                teachers.school_db_id,
+                schools.school_name,
+                schools.school_code,
+                teachers.class_standard,
+                teachers.class_standard AS class_name,
+                teachers.created_at
+            FROM teachers
+            JOIN users ON users.id = teachers.user_id
+            JOIN schools ON schools.id = teachers.school_db_id
+            WHERE users.role = 'teacher'
+        """ + school_filter + """
+            ORDER BY schools.school_name, teachers.class_standard,
+                     users.full_name
+        """, parameters).fetchall()
+
+        return jsonify({
+            "teachers": [
+                dict(teacher) for teacher in teachers
             ]
         }), 200
 
@@ -1312,6 +1634,58 @@ def school_get_students():
         return jsonify({
             "students": [
                 dict(student) for student in students
+            ]
+        }), 200
+
+    finally:
+        connection.close()
+
+
+# --------------------------------------------------
+# SCHOOL ADMIN: ADD TEACHER
+# --------------------------------------------------
+
+@app.route("/api/school/teachers", methods=["POST"])
+@login_required("school_admin")
+def school_add_teacher():
+
+    return create_teacher(
+        request.get_json(silent=True) or {},
+        session.get("school_id")
+    )
+
+
+# --------------------------------------------------
+# SCHOOL ADMIN: VIEW OWN SCHOOL TEACHERS
+# --------------------------------------------------
+
+@app.route("/api/school/teachers", methods=["GET"])
+@login_required("school_admin")
+def school_get_teachers():
+
+    connection = get_db()
+
+    try:
+        teachers = connection.execute("""
+            SELECT
+                users.id AS user_id,
+                users.full_name,
+                users.email,
+                users.username,
+                teachers.id AS teacher_id,
+                teachers.class_standard,
+                teachers.class_standard AS class_name,
+                teachers.created_at
+            FROM teachers
+            JOIN users ON users.id = teachers.user_id
+            WHERE users.role = 'teacher'
+              AND teachers.school_db_id = ?
+            ORDER BY teachers.class_standard, users.full_name
+        """, (session.get("school_id"),)).fetchall()
+
+        return jsonify({
+            "teachers": [
+                dict(teacher) for teacher in teachers
             ]
         }), 200
 
@@ -1734,11 +2108,342 @@ def member_stats():
 @login_required("student")
 def student_me():
 
-    return jsonify({
-        "user_id": session["user_id"],
-        "username": session["username"],
-        "role": session["role"]
-    }), 200
+    connection = get_db()
+
+    try:
+        student = connection.execute("""
+            SELECT
+                users.id AS user_id,
+                users.username,
+                users.role,
+                users.full_name,
+                users.email,
+                students.id AS student_profile_id,
+                students.school_db_id,
+                students.school_id,
+                students.roll_number,
+                students.class_standard,
+                students.parent_name,
+                students.parent_mobile,
+                students.parent_email,
+                schools.school_name,
+                schools.school_code
+            FROM users
+            LEFT JOIN students ON students.user_id = users.id
+            LEFT JOIN schools ON schools.id = students.school_db_id
+            WHERE users.id = ?
+              AND users.role = 'student'
+        """, (session.get("user_id"),)).fetchone()
+
+        if student is None:
+            return jsonify({
+                "error": "Student profile was not found."
+            }), 404
+
+        profile = dict(student)
+        profile["profile_complete"] = (
+            profile["student_profile_id"] is not None
+        )
+        profile["full_name"] = (
+            profile["full_name"] or profile["username"]
+        )
+
+        return jsonify(profile), 200
+
+    finally:
+        connection.close()
+
+
+# --------------------------------------------------
+# UPDATE CURRENT STUDENT PROFILE
+# --------------------------------------------------
+
+@app.route("/api/student/me", methods=["PATCH"])
+@login_required("student")
+def update_student_profile():
+
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    full_name = data.get("full_name")
+    email = data.get("email")
+    school_name = data.get("school_name")
+    school_code = data.get("school_code")
+    school_id = data.get("school_id")
+    roll_number = data.get("roll_number")
+    class_standard = data.get("class_standard")
+    parent_name = data.get("parent_name")
+    parent_mobile = data.get("parent_mobile")
+    parent_email = data.get("parent_email", "")
+
+    if not all(
+        isinstance(value, str)
+        for value in (
+            username,
+            full_name,
+            email,
+            school_name,
+            school_code,
+            school_id,
+            roll_number,
+            class_standard,
+            parent_name,
+            parent_mobile,
+            parent_email
+        )
+    ):
+        return jsonify({
+            "error": "Please fill in every profile field."
+        }), 400
+
+    username = username.strip()
+    full_name = full_name.strip()
+    email = email.strip().lower()
+    school_name = school_name.strip()
+    school_code = school_code.strip().upper()
+    school_id = school_id.strip()
+    roll_number = roll_number.strip()
+    parent_name = parent_name.strip()
+    parent_mobile = parent_mobile.strip()
+    parent_email = parent_email.strip().lower()
+
+    try:
+        class_standard = int(class_standard)
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": "Class must be from 1 to 8."
+        }), 400
+
+    if not username or len(username) > 50:
+        return jsonify({
+            "error": "Username must contain 1 to 50 characters."
+        }), 400
+
+    if not full_name or len(full_name) > 100:
+        return jsonify({
+            "error": "Enter a valid student name."
+        }), 400
+
+    if (
+        not email
+        or len(email) > 254
+        or "@" not in email
+        or "." not in email.split("@")[-1]
+    ):
+        return jsonify({
+            "error": "Enter a valid email address."
+        }), 400
+
+    if (
+        not school_name
+        or len(school_name) > 150
+        or not school_code
+        or len(school_code) > 30
+    ):
+        return jsonify({
+            "error": "Enter a valid school name and code."
+        }), 400
+
+    if not school_id or len(school_id) > 50:
+        return jsonify({
+            "error": "Enter a valid school ID."
+        }), 400
+
+    if not roll_number or len(roll_number) > 30:
+        return jsonify({
+            "error": "Enter a valid roll number."
+        }), 400
+
+    if class_standard < 1 or class_standard > 8:
+        return jsonify({
+            "error": "Class must be from 1 to 8."
+        }), 400
+
+    if not parent_name or len(parent_name) > 100:
+        return jsonify({
+            "error": "Enter a valid parent or guardian name."
+        }), 400
+
+    mobile_digits = "".join(
+        character for character in parent_mobile
+        if character.isdigit()
+    )
+
+    if len(mobile_digits) < 7 or len(mobile_digits) > 15:
+        return jsonify({
+            "error": "Enter a valid parent mobile number."
+        }), 400
+
+    if parent_email and (
+        len(parent_email) > 254
+        or "@" not in parent_email
+        or "." not in parent_email.split("@")[-1]
+    ):
+        return jsonify({
+            "error": "Enter a valid parent email."
+        }), 400
+
+    connection = get_db()
+
+    try:
+        with connection:
+            school = connection.execute("""
+                SELECT id, school_name
+                FROM schools
+                WHERE school_code = ? AND status = 'active'
+            """, (school_code,)).fetchone()
+
+            if school is None:
+                return jsonify({
+                    "error": "The entered school code is not active."
+                }), 400
+
+            student_profile = connection.execute("""
+                SELECT id
+                FROM students
+                WHERE user_id = ?
+            """, (session.get("user_id"),)).fetchone()
+
+            cursor = connection.execute("""
+                UPDATE users
+                SET username = ?, full_name = ?, email = ?
+                WHERE id = ? AND role = 'student'
+            """, (
+                username,
+                full_name,
+                email,
+                session.get("user_id")
+            ))
+
+            if cursor.rowcount == 0:
+                return jsonify({
+                    "error": "Student profile was not found."
+                }), 404
+
+            session["username"] = username
+
+            if student_profile is not None:
+                connection.execute("""
+                    UPDATE students
+                    SET
+                        school_id = ?,
+                        roll_number = ?,
+                        class_standard = ?,
+                        school_db_id = ?,
+                        parent_name = ?,
+                        parent_mobile = ?,
+                        parent_email = ?
+                    WHERE user_id = ?
+                """, (
+                    school_id,
+                    roll_number,
+                    class_standard,
+                    school["id"],
+                    parent_name,
+                    parent_mobile,
+                    parent_email or None,
+                    session.get("user_id")
+                ))
+            else:
+                connection.execute("""
+                    INSERT INTO students (
+                        user_id,
+                        school_id,
+                        roll_number,
+                        class_standard,
+                        school_db_id,
+                        parent_name,
+                        parent_mobile,
+                        parent_email
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    session.get("user_id"),
+                    school_id,
+                    roll_number,
+                    class_standard,
+                    school["id"],
+                    parent_name,
+                    parent_mobile,
+                    parent_email or None
+                ))
+
+        return jsonify({
+            "message": "Profile updated successfully.",
+            "profile": {
+                "username": username,
+                "full_name": full_name,
+                "email": email,
+                "school_name": school["school_name"],
+                "school_code": school_code,
+                "school_id": school_id,
+                "roll_number": roll_number,
+                "class_standard": class_standard,
+                "parent_name": parent_name,
+                "parent_mobile": parent_mobile,
+                "parent_email": parent_email
+            }
+        }), 200
+
+    except sqlite3.IntegrityError:
+        return jsonify({
+            "error": (
+                "Username, email, school ID, or class roll number "
+                "already exists."
+            )
+        }), 409
+
+    finally:
+        connection.close()
+
+
+# --------------------------------------------------
+# CURRENT STUDENT ATTENDANCE
+# --------------------------------------------------
+
+@app.route("/api/student/attendance", methods=["GET"])
+@login_required("student")
+def student_attendance():
+
+    connection = get_db()
+
+    try:
+        records = connection.execute("""
+            SELECT
+                attendance_date,
+                status,
+                class_standard
+            FROM attendance
+            WHERE student_id = ?
+            ORDER BY attendance_date DESC
+        """, (session.get("user_id"),)).fetchall()
+
+        attendance_records = [
+            dict(record) for record in records
+        ]
+        present_count = sum(
+            record["status"] == "Present"
+            for record in attendance_records
+        )
+        absent_count = sum(
+            record["status"] == "Absent"
+            for record in attendance_records
+        )
+        total_count = len(attendance_records)
+
+        return jsonify({
+            "attendance": attendance_records,
+            "summary": {
+                "present": present_count,
+                "absent": absent_count,
+                "total": total_count,
+                "percentage": round(
+                    (present_count / total_count) * 100
+                ) if total_count else 0
+            }
+        }), 200
+
+    finally:
+        connection.close()
 
 
 # --------------------------------------------------

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Digital Learning</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fc; color: #1e293b; }
+        header { background: #2563eb; color: white; padding: 24px 6%; }
+        header h1 { margin: 0 0 6px; }
+        header p { margin: 0; color: #dbeafe; }
+        main { max-width: 900px; margin: 30px auto; padding: 0 18px; }
+        .back { display: inline-block; margin-bottom: 20px; color: #2563eb; text-decoration: none; }
+        .profile-card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 12px rgba(15,23,42,.05); overflow: hidden; }
+        .profile-header { padding: 28px; text-align: center; background: #eff6ff; }
+        .avatar { width: 82px; height: 82px; margin: 0 auto 13px; display: grid; place-items: center; border-radius: 50%; background: #2563eb; color: white; font-size: 34px; }
+        .profile-header h2 { margin: 0 0 6px; color: #1d4ed8; }
+        .profile-header p { margin: 0; color: #64748b; }
+        .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; padding: 10px 28px 28px; }
+        .field { padding: 16px 0; border-bottom: 1px solid #e2e8f0; }
+        .field span { display: block; color: #64748b; font-size: 13px; margin-bottom: 6px; }
+        .field strong { color: #1e293b; overflow-wrap: anywhere; }
+        .field input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 15px; }
+        .field input:disabled { background: #f8fafc; color: #64748b; }
+        .actions { display: flex; justify-content: flex-end; gap: 10px; padding: 0 28px 28px; }
+        .actions button { border: none; border-radius: 8px; padding: 11px 18px; cursor: pointer; font-size: 15px; }
+        .actions button:disabled { opacity: .6; cursor: not-allowed; }
+        #editButton, #saveButton { background: #2563eb; color: white; }
+        #cancelButton { background: #e2e8f0; color: #334155; }
+        #message { text-align: center; padding: 0 28px 22px; min-height: 22px; }
+        @media (max-width: 650px) {
+            .details { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>👤 My Profile</h1>
+    <p>Your student account and school information</p>
+</header>
+<main>
+    <a class="back" href="student-dashboard.html">← Back to Student Dashboard</a>
+
+    <section class="profile-card">
+        <div class="profile-header">
+            <div class="avatar">🎓</div>
+            <h2 id="fullName">Loading profile...</h2>
+            <p id="username">Please wait</p>
+        </div>
+        <div class="details" id="profileDetails" hidden>
+            <div class="field"><span>Student Name</span><input id="studentName" maxlength="100"></div>
+            <div class="field"><span>Username</span><input id="profileUsername" disabled></div>
+            <div class="field"><span>Email</span><input id="email" type="email" maxlength="254"></div>
+            <div class="field"><span>School</span><input id="school" disabled></div>
+            <div class="field"><span>School Code</span><input id="schoolCode" disabled></div>
+            <div class="field"><span>School ID</span><input id="schoolId" disabled></div>
+            <div class="field"><span>Roll Number</span><input id="rollNumber" disabled></div>
+            <div class="field"><span>Class</span><input id="classStandard" disabled></div>
+            <div class="field"><span>Parent / Guardian</span><input id="parentName" maxlength="100"></div>
+            <div class="field"><span>Parent Mobile</span><input id="parentMobile" maxlength="20"></div>
+            <div class="field"><span>Parent Email</span><input id="parentEmail" type="email" maxlength="254"></div>
+        </div>
+        <div class="actions" id="profileActions" hidden>
+            <button id="editButton" type="button">Edit Profile</button>
+            <button id="cancelButton" type="button" hidden>Cancel</button>
+            <button id="saveButton" type="button" hidden>Save Changes</button>
+        </div>
+        <p id="message" role="status"></p>
+    </section>
+</main>
+<script>
+    const message = document.getElementById("message");
+    const editableIds = [
+        "studentName",
+        "profileUsername",
+        "email",
+        "school",
+        "schoolCode",
+        "schoolId",
+        "rollNumber",
+        "classStandard",
+        "parentName",
+        "parentMobile",
+        "parentEmail"
+    ];
+    const editButton = document.getElementById("editButton");
+    const cancelButton = document.getElementById("cancelButton");
+    const saveButton = document.getElementById("saveButton");
+    let profileData = null;
+
+    function setValue(id, value, fallback = "") {
+        document.getElementById(id).value =
+            value === null || value === undefined || value === ""
+                ? fallback
+                : value;
+    }
+
+    function setEditing(editing) {
+        editableIds.forEach(id => {
+            document.getElementById(id).disabled = !editing;
+        });
+        editButton.hidden = editing;
+        cancelButton.hidden = !editing;
+        saveButton.hidden = !editing;
+    }
+
+    function populateProfile(profile) {
+        profileData = profile;
+        setValue("studentName", profile.full_name);
+        setValue("profileUsername", profile.username);
+        setValue("email", profile.email);
+        setValue("school", profile.school_name);
+        setValue("schoolCode", profile.school_code);
+        setValue("schoolId", profile.school_id);
+        setValue("rollNumber", profile.roll_number);
+        setValue("classStandard", profile.class_standard);
+        setValue("parentName", profile.parent_name);
+        setValue("parentMobile", profile.parent_mobile);
+        setValue("parentEmail", profile.parent_email);
+
+        document.getElementById("fullName").textContent =
+            profile.full_name || "Student";
+        document.getElementById("username").textContent =
+            profile.username ? "@" + profile.username : "";
+        document.getElementById("profileDetails").hidden = false;
+        document.getElementById("profileActions").hidden = false;
+        setEditing(false);
+    }
+
+    async function loadProfile() {
+        try {
+            const response = await fetch("/api/student/me", {
+                credentials: "same-origin"
+            });
+            const profile = await response.json();
+
+            if (!response.ok) {
+                throw new Error(profile.error || "Unable to load profile.");
+            }
+
+            populateProfile(profile);
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    editButton.addEventListener("click", () => {
+        message.textContent = "";
+        setEditing(true);
+    });
+
+    cancelButton.addEventListener("click", () => {
+        message.textContent = "";
+        populateProfile(profileData);
+    });
+
+    saveButton.addEventListener("click", async () => {
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
+        message.style.color = "#2563eb";
+        message.textContent = "Saving profile...";
+
+        const payload = {
+            username: document.getElementById("profileUsername").value.trim(),
+            full_name: document.getElementById("studentName").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            school_name: document.getElementById("school").value.trim(),
+            school_code: document.getElementById("schoolCode").value.trim(),
+            school_id: document.getElementById("schoolId").value.trim(),
+            roll_number: document.getElementById("rollNumber").value.trim(),
+            class_standard: document.getElementById("classStandard").value.trim(),
+            parent_name: document.getElementById("parentName").value.trim(),
+            parent_mobile: document.getElementById("parentMobile").value.trim(),
+            parent_email: document.getElementById("parentEmail").value.trim()
+        };
+
+        try {
+            const response = await fetch("/api/student/me", {
+                method: "PATCH",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                if (response.status === 403) {
+                    await fetch("/logout", {
+                        method: "POST",
+                        credentials: "same-origin"
+                    });
+                    window.location.replace("/student-login.html");
+                    return;
+                }
+
+                throw new Error(result.error || "Unable to update profile.");
+            }
+
+            message.style.color = "#166534";
+            message.textContent = result.message;
+            if (result.profile) {
+                populateProfile({
+                    ...profileData,
+                    ...result.profile,
+                    profile_complete: true
+                });
+            } else {
+                await loadProfile();
+            }
+        } catch (error) {
+            message.style.color = "#b42318";
+            message.textContent = error.message;
+        } finally {
+            saveButton.disabled = false;
+            cancelButton.disabled = false;
+        }
+    });
+
+    loadProfile();
+</script>
+</body>
+</html>

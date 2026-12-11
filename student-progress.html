@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Progress | Digital Learning</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fc; color: #1e293b; }
+        header { background: #2563eb; color: white; padding: 24px 6%; }
+        header h1 { margin: 0 0 6px; }
+        header p { margin: 0; color: #dbeafe; }
+        main { max-width: 1050px; margin: 30px auto; padding: 0 18px; }
+        .back { display: inline-block; margin-bottom: 20px; color: #2563eb; text-decoration: none; }
+        .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+        .stat, .panel { background: white; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 4px 12px rgba(15,23,42,.04); }
+        .stat { padding: 20px; text-align: center; }
+        .stat strong { display: block; color: #2563eb; font-size: 27px; margin-bottom: 5px; }
+        .panel { padding: 22px; margin-bottom: 22px; }
+        h2 { margin-top: 0; color: #1d4ed8; }
+        .progress-row { padding: 15px 0; border-bottom: 1px solid #e2e8f0; }
+        .progress-row:last-child { border-bottom: none; }
+        .progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+        .progress-heading span:last-child { color: #2563eb; font-weight: bold; }
+        .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #22c55e; }
+        .detail { color: #64748b; font-size: 13px; margin-top: 7px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #eff6ff; color: #1d4ed8; }
+        .present { color: #166534; font-weight: bold; }
+        .absent { color: #b91c1c; font-weight: bold; }
+        .empty { color: #64748b; padding: 20px 0; }
+        #message { color: #b42318; }
+        @media (max-width: 700px) {
+            .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            table { min-width: 520px; }
+            .table-wrap { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>📊 My Progress</h1>
+    <p>Track your video learning and attendance</p>
+</header>
+<main>
+    <a class="back" href="student-dashboard.html">← Back to Student Dashboard</a>
+
+    <section class="summary">
+        <div class="stat"><strong id="videoCount">0</strong>Videos started</div>
+        <div class="stat"><strong id="averageProgress">0%</strong>Average watch progress</div>
+        <div class="stat"><strong id="attendancePercentage">0%</strong>Attendance</div>
+        <div class="stat"><strong id="presentDays">0</strong>Days present</div>
+    </section>
+
+    <section class="panel">
+        <h2>Video Progress</h2>
+        <div id="videoProgress"><p class="empty">No video progress recorded yet.</p></div>
+    </section>
+
+    <section class="panel">
+        <h2>Attendance Records</h2>
+        <p id="message" role="status"></p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Class</th><th>Status</th></tr>
+                </thead>
+                <tbody id="attendanceRows">
+                    <tr><td colspan="3" class="empty">Loading attendance...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script>
+    const videoProgress = document.getElementById("videoProgress");
+    const attendanceRows = document.getElementById("attendanceRows");
+    const message = document.getElementById("message");
+
+    function formatDuration(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remaining = Math.floor(seconds % 60);
+        return minutes + "m " + remaining + "s";
+    }
+
+    function renderVideoProgress(username) {
+        const prefix = "svlp_video_progress:" + username + ":";
+        const records = [];
+
+        for (let index = 0; index < localStorage.length; index++) {
+            const key = localStorage.key(index);
+            if (!key || !key.startsWith(prefix)) {
+                continue;
+            }
+
+            try {
+                const record = JSON.parse(localStorage.getItem(key));
+                if (record && record.lesson) {
+                    records.push(record);
+                }
+            } catch {
+                continue;
+            }
+        }
+
+        records.sort((left, right) =>
+            (right.updatedAt || "").localeCompare(left.updatedAt || "")
+        );
+
+        document.getElementById("videoCount").textContent = records.length;
+        document.getElementById("averageProgress").textContent =
+            (records.length
+                ? Math.round(records.reduce(
+                    (sum, record) => sum + (record.percentage || 0),
+                    0
+                ) / records.length)
+                : 0) + "%";
+
+        if (!records.length) {
+            return;
+        }
+
+        videoProgress.replaceChildren();
+        records.forEach(record => {
+            const row = document.createElement("div");
+            row.className = "progress-row";
+            row.innerHTML = `
+                <div class="progress-heading">
+                    <span>Class ${record.className} • ${record.subject} • Lesson ${record.lesson}</span>
+                    <span>${record.percentage || 0}%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:${record.percentage || 0}%"></div>
+                </div>
+                <div class="detail">${formatDuration(record.watchedSeconds || 0)} watched of ${formatDuration(record.duration || 0)}</div>
+            `;
+            videoProgress.appendChild(row);
+        });
+    }
+
+    async function loadAttendance() {
+        try {
+            const response = await fetch("/api/student/attendance", {
+                credentials: "same-origin"
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to load attendance.");
+            }
+
+            document.getElementById("attendancePercentage").textContent =
+                data.summary.percentage + "%";
+            document.getElementById("presentDays").textContent =
+                data.summary.present;
+
+            attendanceRows.replaceChildren();
+            if (!data.attendance.length) {
+                attendanceRows.innerHTML =
+                    '<tr><td colspan="3" class="empty">No attendance records yet.</td></tr>';
+                return;
+            }
+
+            data.attendance.forEach(record => {
+                const row = attendanceRows.insertRow();
+                row.insertCell().textContent = record.attendance_date;
+                row.insertCell().textContent = "Class " + record.class_standard;
+                const status = row.insertCell();
+                status.textContent = record.status;
+                status.className = record.status.toLowerCase();
+            });
+        } catch (error) {
+            message.textContent = error.message;
+            attendanceRows.innerHTML =
+                '<tr><td colspan="3" class="empty">Attendance is unavailable.</td></tr>';
+        }
+    }
+
+    async function initialize() {
+        try {
+            const response = await fetch("/api/student/me", {
+                credentials: "same-origin"
+            });
+            const student = await response.json();
+
+            if (!response.ok) {
+                throw new Error(student.error || "Please log in again.");
+            }
+
+            renderVideoProgress(student.username);
+            await loadAttendance();
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    initialize();
+</script>
+</body>
+</html>

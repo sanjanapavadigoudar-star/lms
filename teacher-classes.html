@@ -8,120 +8,42 @@
     <title>My Classes</title>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f0f8ff;
-            margin: 0;
-            padding: 0;
-            text-align: center;
-        }
-
-        header {
-            background: #2196f3;
-            color: white;
-            padding: 25px;
-        }
-
-        h1 {
-            margin: 0;
-        }
-
-        .container {
-            padding: 25px;
-        }
-
-        .class-card {
-            background: white;
-            width: 280px;
-            margin: 15px auto;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-
-        .class-card h2 {
-            margin-top: 0;
-        }
-
-        button {
-            background: #2196f3;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        button:hover {
-            background: #1976d2;
-        }
-
-        .back {
-            display: inline-block;
-            margin-top: 20px;
-            text-decoration: none;
-            color: #2196f3;
-            font-weight: bold;
-        }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f4f9ff; text-align: center; }
+        header { background: #2563eb; color: white; padding: 25px; }
+        header h1 { margin: 0; font-size: 30px; }
+        header p { font-size: 17px; }
+        .container { padding: 35px 20px; }
+        .class-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 900px; margin: 30px auto; }
+        .class-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,.1); }
+        .class-card h2 { margin-top: 0; }
+        .class-card button { background: #2563eb; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        .class-card button:hover { background: #1d4ed8; }
+        .back { display: inline-block; margin-top: 20px; color: #2563eb; text-decoration: none; }
+        footer { margin-top: 40px; background: #172554; color: white; padding: 15px; }
+        @media (max-width: 700px) { .class-container { grid-template-columns: 1fr; } }
     </style>
 </head>
 
 <body>
 
     <header>
-        <h1>🏫 My Classes</h1>
-        <p>Select a class to view subjects</p>
+        <h1>📚 Select Your Class</h1>
+        <p>Choose your standard from 1st to 8th</p>
     </header>
 
     <div class="container">
 
-        <div class="class-card">
-            <h2>📚 Class 1</h2>
-            <p>View Class 1 subjects</p>
-            <button onclick="openClass(1)">Open Class</button>
-        </div>
+        <h2>Which class are you teaching?</h2>
 
-        <div class="class-card">
-            <h2>📚 Class 2</h2>
-            <p>View Class 2 subjects</p>
-            <button onclick="openClass(2)">Open Class</button>
-        </div>
-
-        <div class="class-card">
-            <h2>📚 Class 3</h2>
-            <p>View Class 3 subjects</p>
-            <button onclick="openClass(3)">Open Class</button>
-        </div>
-
-        <div class="class-card">
-            <h2>📚 Class 4</h2>
-            <p>View Class 4 subjects</p>
-            <button onclick="openClass(4)">Open Class</button>
-        </div>
-
-        <div class="class-card">
-            <h2>📚 Class 5</h2>
-            <p>View Class 5 subjects</p>
-            <button onclick="openClass(5)">Open Class</button>
-        </div>
-
-        <div class="class-card">
-            <h2>📚 Class 6</h2>
-            <p>View Class 6 subjects</p>
-            <button onclick="openClass(6)">Open Class</button>
-        </div>
-
-        <div class="class-card">
-            <h2>📚 Class 7</h2>
-            <p>View Class 7 subjects</p>
-            <button onclick="openClass(7)">Open Class</button>
-        </div>
-
-        <div class="class-card">
-            <h2>📚 Class 8</h2>
-            <p>View Class 8 subjects</p>
-            <button onclick="openClass(8)">Open Class</button>
+        <div class="class-container">
+            <div class="class-card"><h2>1️⃣ 1st Standard</h2><button onclick="openClass(1)">Open Class</button></div>
+            <div class="class-card"><h2>2️⃣ 2nd Standard</h2><button onclick="openClass(2)">Open Class</button></div>
+            <div class="class-card"><h2>3️⃣ 3rd Standard</h2><button onclick="openClass(3)">Open Class</button></div>
+            <div class="class-card"><h2>4️⃣ 4th Standard</h2><button onclick="openClass(4)">Open Class</button></div>
+            <div class="class-card"><h2>5️⃣ 5th Standard</h2><button onclick="openClass(5)">Open Class</button></div>
+            <div class="class-card"><h2>6️⃣ 6th Standard</h2><button onclick="openClass(6)">Open Class</button></div>
+            <div class="class-card"><h2>7️⃣ 7th Standard</h2><button onclick="openClass(7)">Open Class</button></div>
+            <div class="class-card"><h2>8️⃣ 8th Standard</h2><button onclick="openClass(8)">Open Class</button></div>
         </div>
 
         <a class="back" href="teacher-dashboard.html">
@@ -129,6 +51,10 @@
         </a>
 
     </div>
+
+    <footer>
+        <p>© 2026 Learning Platform | Learn • Grow • Build a Better Future 🌱</p>
+    </footer>
 
     <script>
         function openClass(classNumber) {

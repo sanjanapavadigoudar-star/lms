@@ -66,6 +66,39 @@
             background: #1976d2;
         }
 
+        .video-form {
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid #dbeafe;
+            text-align: left;
+        }
+
+        .video-form label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .video-form input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .video-form button {
+            margin-top: 10px;
+        }
+
+        .video-status {
+            min-height: 18px;
+            margin: 8px 0 0;
+            color: #2e7d32;
+            font-size: 13px;
+        }
+
         .back {
             display: inline-block;
             margin-top: 20px;
@@ -97,6 +130,13 @@
             <h2>📘 Lesson 1</h2>
             <p>Introduction to the topic</p>
 
+            <div class="video-form">
+                <label for="videoLink1">YouTube video link</label>
+                <input id="videoLink1" type="url" placeholder="https://www.youtube.com/watch?v=...">
+                <button onclick="saveVideo(1)">Save Video</button>
+                <p class="video-status" id="videoStatus1" role="status"></p>
+            </div>
+
             <button onclick="openLesson(1)">
                 Open Lesson
             </button>
@@ -107,6 +147,13 @@
         <div class="lesson-card">
             <h2>📘 Lesson 2</h2>
             <p>Understanding the basic concepts</p>
+
+            <div class="video-form">
+                <label for="videoLink2">YouTube video link</label>
+                <input id="videoLink2" type="url" placeholder="https://www.youtube.com/watch?v=...">
+                <button onclick="saveVideo(2)">Save Video</button>
+                <p class="video-status" id="videoStatus2" role="status"></p>
+            </div>
 
             <button onclick="openLesson(2)">
                 Open Lesson
@@ -119,6 +166,13 @@
             <h2>📘 Lesson 3</h2>
             <p>Learn with examples</p>
 
+            <div class="video-form">
+                <label for="videoLink3">YouTube video link</label>
+                <input id="videoLink3" type="url" placeholder="https://www.youtube.com/watch?v=...">
+                <button onclick="saveVideo(3)">Save Video</button>
+                <p class="video-status" id="videoStatus3" role="status"></p>
+            </div>
+
             <button onclick="openLesson(3)">
                 Open Lesson
             </button>
@@ -130,6 +184,13 @@
             <h2>📘 Lesson 4</h2>
             <p>Practice and activities</p>
 
+            <div class="video-form">
+                <label for="videoLink4">YouTube video link</label>
+                <input id="videoLink4" type="url" placeholder="https://www.youtube.com/watch?v=...">
+                <button onclick="saveVideo(4)">Save Video</button>
+                <p class="video-status" id="videoStatus4" role="status"></p>
+            </div>
+
             <button onclick="openLesson(4)">
                 Open Lesson
             </button>
@@ -140,6 +201,13 @@
         <div class="lesson-card">
             <h2>📘 Lesson 5</h2>
             <p>Revision and review</p>
+
+            <div class="video-form">
+                <label for="videoLink5">YouTube video link</label>
+                <input id="videoLink5" type="url" placeholder="https://www.youtube.com/watch?v=...">
+                <button onclick="saveVideo(5)">Save Video</button>
+                <p class="video-status" id="videoStatus5" role="status"></p>
+            </div>
 
             <button onclick="openLesson(5)">
                 Open Lesson
@@ -165,6 +233,87 @@
         const selectedSubject =
             urlParams.get("subject");
 
+        function videoStorageKey(lessonNumber) {
+            return "svlp_lesson_video:" +
+                selectedClass + ":" +
+                selectedSubject + ":" +
+                lessonNumber;
+        }
+
+        function getYouTubeVideoId(value) {
+            try {
+                const url = new URL(value);
+
+                if (
+                    url.hostname === "youtu.be"
+                ) {
+                    return url.pathname.slice(1).split("/")[0];
+                }
+
+                if (
+                    url.hostname === "www.youtube.com" ||
+                    url.hostname === "youtube.com" ||
+                    url.hostname === "m.youtube.com"
+                ) {
+                    if (url.pathname === "/watch") {
+                        return url.searchParams.get("v");
+                    }
+
+                    if (url.pathname.startsWith("/embed/")) {
+                        return url.pathname.split("/")[2];
+                    }
+                }
+            } catch {
+                return null;
+            }
+
+            return null;
+        }
+
+        function loadSavedVideos() {
+            if (!selectedClass || !selectedSubject) {
+                return;
+            }
+
+            for (let lessonNumber = 1; lessonNumber <= 5; lessonNumber++) {
+                const savedLink = localStorage.getItem(
+                    videoStorageKey(lessonNumber)
+                );
+
+                if (savedLink) {
+                    document.getElementById(
+                        "videoLink" + lessonNumber
+                    ).value = savedLink;
+                }
+            }
+        }
+
+        function saveVideo(lessonNumber) {
+            const input = document.getElementById(
+                "videoLink" + lessonNumber
+            );
+            const status = document.getElementById(
+                "videoStatus" + lessonNumber
+            );
+            const videoLink = input.value.trim();
+            const videoId = getYouTubeVideoId(videoLink);
+
+            if (!videoId) {
+                status.style.color = "#b42318";
+                status.textContent =
+                    "Enter a valid YouTube watch, share, or embed link.";
+                return;
+            }
+
+            localStorage.setItem(
+                videoStorageKey(lessonNumber),
+                videoLink
+            );
+
+            status.style.color = "#2e7d32";
+            status.textContent = "Video saved for Lesson " + lessonNumber + ".";
+        }
+
 
         if (selectedClass && selectedSubject) {
 
@@ -179,11 +328,12 @@
                 "📖 " + selectedSubject;
 
             document.getElementById("backButton").href =
-                "teacher-subject.html?class=" +
+                "teacher-activities.html?class=" +
                 selectedClass +
                 "&subject=" +
                 encodeURIComponent(selectedSubject);
 
+            loadSavedVideos();
         }
 
 
@@ -197,12 +347,13 @@
             }
 
             window.location.href =
-                "teacher-lesson.html?class=" +
+                "lesson.html?class=" +
                 selectedClass +
                 "&subject=" +
                 encodeURIComponent(selectedSubject) +
                 "&lesson=" +
-                lessonNumber;
+                lessonNumber +
+                "&source=teacher";
         }
 
     </script>

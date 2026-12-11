@@ -1,224 +1,61 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Subject</title>
-
-```
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background: #f0f8ff;
-        margin: 0;
-        padding: 0;
-    }
-
-    header {
-        background: #1565c0;
-        color: white;
-        text-align: center;
-        padding: 25px;
-    }
-
-    .container {
-        width: 90%;
-        max-width: 900px;
-        margin: 30px auto;
-    }
-
-    .info {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
-        text-align: center;
-        margin-bottom: 25px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    .info h2 {
-        color: #1565c0;
-    }
-
-    .cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 20px;
-    }
-
-    .card {
-        background: white;
-        padding: 25px;
-        border-radius: 12px;
-        text-align: center;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    .card h3 {
-        color: #1565c0;
-    }
-
-    button {
-        background: #1565c0;
-        color: white;
-        border: none;
-        padding: 12px 20px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 15px;
-    }
-
-    button:hover {
-        background: #0d47a1;
-    }
-
-    .back-btn {
-        display: block;
-        width: 220px;
-        margin: 30px auto;
-        padding: 12px;
-        background: #555;
-        color: white;
-        text-align: center;
-        text-decoration: none;
-        border-radius: 8px;
-    }
-
-    .back-btn:hover {
-        background: #333;
-    }
-</style>
-```
-
+    <title>Teacher Subjects</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #f4f9ff; text-align: center; }
+        header { background: #2563eb; color: white; padding: 25px; }
+        header h1 { margin: 0; font-size: 30px; }
+        .container { padding: 35px 20px; }
+        .subject-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 900px; margin: 30px auto; }
+        .subject-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,.1); }
+        .subject-card h2 { margin-top: 0; }
+        .subject-card button { background: #2563eb; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        .subject-card button:hover { background: #1d4ed8; }
+        .back { display: inline-block; margin-top: 20px; color: #2563eb; text-decoration: none; }
+        footer { margin-top: 40px; background: #172554; color: white; padding: 15px; }
+        @media (max-width: 700px) { .subject-container { grid-template-columns: 1fr; } }
+    </style>
 </head>
-
 <body>
-
 <header>
-    <h1>📚 Teacher Subject</h1>
-    <p>Manage learning activities for your class</p>
+    <h1>📚 Subjects</h1>
+    <p id="className">Choose a subject for this class</p>
 </header>
-
-<div class="container">
-
-```
-<div class="info">
-    <h2 id="classSubject">Class & Subject</h2>
-    <p>Choose what you want to manage.</p>
-</div>
-
-<div class="cards">
-
-    <div class="card">
-        <h3>📖 Lessons</h3>
-        <p>Create and manage lessons.</p>
-        <button onclick="openLessons()">Open Lessons</button>
+<main class="container">
+    <h2>Choose Your Subject</h2>
+    <div class="subject-container">
+        <div class="subject-card"><h2>📖 Kannada</h2><p>Manage Kannada lessons and activities.</p><button onclick="openSubject('Kannada')">Open Subject</button></div>
+        <div class="subject-card"><h2>📕 English</h2><p>Manage English lessons and activities.</p><button onclick="openSubject('English')">Open Subject</button></div>
+        <div class="subject-card"><h2>🔢 Mathematics</h2><p>Manage Mathematics lessons and activities.</p><button onclick="openSubject('Mathematics')">Open Subject</button></div>
+        <div class="subject-card"><h2>🔬 Science</h2><p>Manage science lessons and activities.</p><button onclick="openSubject('Science')">Open Subject</button></div>
+        <div class="subject-card"><h2>🌍 Social Science</h2><p>Manage social science lessons and activities.</p><button onclick="openSubject('Social Science')">Open Subject</button></div>
     </div>
-
-    <div class="card">
-        <h3>🎥 Videos</h3>
-        <p>Add educational videos.</p>
-        <button onclick="openVideos()">Open Videos</button>
-    </div>
-
-    <div class="card">
-        <h3>📝 Practice</h3>
-        <p>Create practice questions.</p>
-        <button onclick="openPractice()">Open Practice</button>
-    </div>
-
-    <div class="card">
-        <h3>❓ Quizzes</h3>
-        <p>Create quizzes for students.</p>
-        <button onclick="openQuiz()">Open Quizzes</button>
-    </div>
-
-    <div class="card">
-        <h3>📝 Attendance</h3>
-        <p>Mark student attendance.</p>
-        <button onclick="openAttendance()">Open Attendance</button>
-    </div>
-
-    <div class="card">
-        <h3>📄 Exam Papers</h3>
-        <p>Manage exam papers.</p>
-        <button onclick="openExamPapers()">Open Exam Papers</button>
-    </div>
-
-    <div class="card">
-        <h3>📊 Student Results</h3>
-        <p>View student performance and marks.</p>
-        <button onclick="openResults()">View Results</button>
-    </div>
-
-</div>
-
-<a href="teacher-subjects.html" class="back-btn">
-    ← Back to Subjects
-</a>
-```
-
-</div>
-
+    <a href="teacher-classes.html" class="back">← Back to Classes</a>
+</main>
+<footer><p>© 2026 Learning Platform | Learn • Grow • Build a Better Future 🌱</p></footer>
 <script>
+    const selectedClass = new URLSearchParams(window.location.search).get("class");
 
-    const urlParams = new URLSearchParams(window.location.search);
-
-    const selectedClass = urlParams.get("class");
-    const selectedSubject = urlParams.get("subject");
-
-    if (selectedClass && selectedSubject) {
-        document.getElementById("classSubject").innerText =
-            "Class " + selectedClass + " • " + selectedSubject;
+    if (selectedClass) {
+        document.getElementById("className").textContent =
+            "Class " + selectedClass + " • Choose a subject";
     }
 
-    function openLessons() {
+    function openSubject(subjectName) {
+        if (!selectedClass) {
+            alert("Please select a class first.");
+            return;
+        }
+
         window.location.href =
-            "teacher-lessons.html?class=" +
-            selectedClass +
+            "teacher-activities.html?class=" +
+            encodeURIComponent(selectedClass) +
             "&subject=" +
-            encodeURIComponent(selectedSubject);
+            encodeURIComponent(subjectName);
     }
-
-    function openVideos() {
-        window.location.href =
-            "teacher-videos.html?class=" +
-            selectedClass +
-            "&subject=" +
-            encodeURIComponent(selectedSubject);
-    }
-
-    function openPractice() {
-        window.location.href =
-            "teacher-practice.html?class=" +
-            selectedClass +
-            "&subject=" +
-            encodeURIComponent(selectedSubject);
-    }
-
-    function openQuiz() {
-        window.location.href =
-            "teacher-quiz.html?class=" +
-            selectedClass +
-            "&subject=" +
-            encodeURIComponent(selectedSubject);
-    }
-
-    function openAttendance() {
-        window.location.href =
-            "teacher-attendance.html?class=" +
-            selectedClass +
-            "&subject=" +
-            encodeURIComponent(selectedSubject);
-    }
-
-    function openExamPapers() {
-        window.location.href =
-            "teacher-exam-papers.html?class=" +
-            selectedClass +
-            "&subject=" +
-            encodeURIComponent(selectedSubject);
-    }
-
-    fun
+</script>
+</body>
+</html>

@@ -163,8 +163,42 @@
     const selectedClass = urlParams.get("class");
     const selectedSubject = urlParams.get("subject");
     const selectedLesson = parseInt(urlParams.get("lesson")) || 1;
+    const source = urlParams.get("source");
     const videoTitle = "Savi Kannada | CBSE Kannada 1st Grade | Chapter 4 | ಹೂದೋಟ | Hoodota";
     const videoId = "C91jMk59nZA";
+    const videoStorageKey =
+        "svlp_lesson_video:" +
+        selectedClass + ":" +
+        selectedSubject + ":" +
+        selectedLesson;
+
+    function getYouTubeVideoId(value) {
+        try {
+            const url = new URL(value);
+
+            if (url.hostname === "youtu.be") {
+                return url.pathname.slice(1).split("/")[0];
+            }
+
+            if (
+                url.hostname === "www.youtube.com" ||
+                url.hostname === "youtube.com" ||
+                url.hostname === "m.youtube.com"
+            ) {
+                if (url.pathname === "/watch") {
+                    return url.searchParams.get("v");
+                }
+
+                if (url.pathname.startsWith("/embed/")) {
+                    return url.pathname.split("/")[2];
+                }
+            }
+        } catch {
+            return null;
+        }
+
+        return null;
+    }
 
     document.getElementById("classSubject").innerText =
         "Class: " + (selectedClass || "Not selected") +
@@ -177,7 +211,22 @@
         "Chapter " + selectedLesson + " - " +
         (selectedSubject || "Learning");
 
-    if (
+    const savedVideoLink = localStorage.getItem(videoStorageKey);
+    const savedVideoId = getYouTubeVideoId(savedVideoLink);
+
+    if (savedVideoId) {
+        document.getElementById("videoTitle").innerText =
+            "Lesson " + selectedLesson + " Video";
+        document.getElementById("videoDescription").innerText =
+            "Watch the video added by your teacher.";
+
+        const video = document.getElementById("educationalVideo");
+        video.src =
+            "https://www.youtube-nocookie.com/embed/" +
+            encodeURIComponent(savedVideoId);
+        video.title = "Lesson " + selectedLesson + " video";
+        video.hidden = false;
+    } else if (
         selectedClass === "1" &&
         selectedSubject &&
         selectedSubject.toLowerCase() === "kannada" &&
@@ -198,7 +247,8 @@
         window.location.href =
             "lesson.html?class=" + selectedClass +
             "&subject=" + encodeURIComponent(selectedSubject) +
-            "&lesson=" + number;
+            "&lesson=" + number +
+            (source === "teacher" ? "&source=teacher" : "");
     }
 
     function previousLesson() {
@@ -222,6 +272,13 @@
     }
 
     function goBack() {
+
+        if (source === "teacher") {
+            window.location.href =
+                "teacher-lessons.html?class=" + selectedClass +
+                "&subject=" + encodeURIComponent(selectedSubject);
+            return;
+        }
 
         window.location.href =
             "chapters.html?class=" + selectedClass +
