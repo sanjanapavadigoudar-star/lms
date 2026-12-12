@@ -1,5 +1,6 @@
 
 from flask import Flask, request, jsonify, session, send_from_directory, redirect
+import json
 import sqlite3
 import bcrypt
 import os
@@ -219,6 +220,19 @@ def create_table():
         connection.execute("""
             CREATE INDEX IF NOT EXISTS idx_attendance_class_date
             ON attendance(class_standard, attendance_date)
+        """)
+
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS quizzes (
+                class_standard INTEGER NOT NULL
+                    CHECK (class_standard BETWEEN 1 AND 8),
+                subject TEXT NOT NULL,
+                questions TEXT NOT NULL,
+                updated_by INTEGER NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (class_standard, subject),
+                FOREIGN KEY (updated_by) REFERENCES users(id)
+            )
         """)
 
         connection.commit()
@@ -2115,6 +2129,90 @@ def member_stats():
 # --------------------------------------------------
 # CURRENT STUDENT DETAILS
 # --------------------------------------------------
+
+@app.route("/api/quizzes", methods=["GET", "PUT"])
+@login_required()
+def quizzes():
+    class_value = request.args.get("class")
+    subject = request.args.get("subject", "").strip()
+
+    try:
+        class_standard = int(class_value)
+    except (TypeError, ValueError):
+        return jsonify({"error": "A valid class is required."}), 400
+
+    if class_standard < 1 or class_standard > 8 or not subject:
+        return jsonify({"error": "A valid class and subject are required."}), 400
+
+    connection = get_db()
+
+    try:
+        role = session.get("role")
+        if role == "teacher":
+            profile = connection.execute("""
+                SELECT class_standard
+                FROM teachers
+                WHERE user_id = ?
+            """, (session.get("user_id"),)).fetchone()
+        elif role == "student":
+            profile = connection.execute("""
+                SELECT class_standard
+                FROM students
+                WHERE user_id = ?
+            """, (session.get("user_id"),)).fetchone()
+        else:
+            return jsonify({"error": "Access denied."}), 403
+
+        if profile is None or profile["class_standard"] != class_standard:
+            return jsonify({"error": "This class is not assigned to your account."}), 403
+
+        if request.method == "GET":
+            quiz = connection.execute("""
+                SELECT questions
+                FROM quizzes
+                WHERE class_standard = ? AND subject = ?
+            """, (class_standard, subject)).fetchone()
+
+            if quiz is None:
+                return jsonify({"error": "No quiz has been saved."}), 404
+
+            return jsonify({"questions": json.loads(quiz["questions"])}), 200
+
+        if role != "teacher":
+            return jsonify({"error": "Access denied."}), 403
+
+        data = request.get_json(silent=True) or {}
+        questions = data.get("questions")
+
+        if (
+            not isinstance(questions, list)
+            or not questions
+            or any(not isinstance(question, dict) for question in questions)
+        ):
+            return jsonify({"error": "At least one valid question is required."}), 400
+
+        connection.execute("""
+            INSERT INTO quizzes (
+                class_standard, subject, questions, updated_by
+            )
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(class_standard, subject) DO UPDATE SET
+                questions = excluded.questions,
+                updated_by = excluded.updated_by,
+                updated_at = CURRENT_TIMESTAMP
+        """, (
+            class_standard,
+            subject,
+            json.dumps(questions),
+            session.get("user_id")
+        ))
+        connection.commit()
+
+        return jsonify({"message": "Quiz saved successfully."}), 200
+
+    finally:
+        connection.close()
+
 
 @app.route("/api/student/me", methods=["GET"])
 @login_required("student")

@@ -92,7 +92,7 @@
     classSelect.value = params.get("class") || "";
     subjectSelect.value = params.get("subject") || "";
 
-    function loadQuiz() {
+    async function loadQuiz() {
         const className = classSelect.value;
         const subjectName = subjectSelect.value;
         result.style.display = "none";
@@ -105,20 +105,34 @@
             return;
         }
 
-        const key = "svlp_teacher_quiz:" + className + ":" + subjectName;
-        const savedQuiz = localStorage.getItem(key);
-
-        if (!savedQuiz) {
-            quizQuestions.innerHTML =
-                '<p class="empty">No quiz has been saved for this class and subject.</p>';
-            submitButton.disabled = true;
-            return;
-        }
-
         try {
-            questions = JSON.parse(savedQuiz);
-        } catch {
-            questions = [];
+            const query = new URLSearchParams({
+                class: className,
+                subject: subjectName
+            });
+            const response = await fetch("/api/quizzes?" + query, {
+                credentials: "same-origin"
+            });
+
+            if (response.status === 404) {
+                quizQuestions.innerHTML =
+                    '<p class="empty">No quiz has been saved for this class and subject.</p>';
+                submitButton.disabled = true;
+                return;
+            }
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to load the quiz.");
+            }
+
+            questions = data.questions;
+        } catch (error) {
+            quizQuestions.innerHTML =
+                '<p class="empty">Unable to load the quiz. Please try again.</p>';
+            submitButton.disabled = true;
+            message.textContent = error.message;
+            return;
         }
 
         if (!Array.isArray(questions) || questions.length === 0) {

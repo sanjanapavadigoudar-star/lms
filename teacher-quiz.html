@@ -351,20 +351,53 @@
 
         let questions = [];
 
-        function loadQuestions() {
-            const savedQuestions = localStorage.getItem(quizStorageKey);
+        const quizApiUrl =
+            "/api/quizzes?" +
+            new URLSearchParams({
+                class: selectedClass || "",
+                subject: selectedSubject || ""
+            });
 
-            if (savedQuestions) {
-                try {
-                    const parsedQuestions = JSON.parse(savedQuestions);
-                    if (Array.isArray(parsedQuestions)) {
-                        questions = parsedQuestions;
-                        displayQuestions();
-                        return;
-                    }
-                } catch {
-                    localStorage.removeItem(quizStorageKey);
+        async function loadQuestions() {
+            try {
+                const response = await fetch(quizApiUrl, {
+                    credentials: "same-origin"
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    questions = data.questions;
+                    displayQuestions();
+                    return;
                 }
+
+                if (response.status !== 404) {
+                    throw new Error("Unable to load the saved quiz.");
+                }
+
+                const savedQuestions = localStorage.getItem(quizStorageKey);
+                if (savedQuestions) {
+                    try {
+                        const parsedQuestions = JSON.parse(savedQuestions);
+                        if (Array.isArray(parsedQuestions) && parsedQuestions.length) {
+                            questions = parsedQuestions;
+                            await saveQuestionsToServer();
+                            displayQuestions();
+                            return;
+                        }
+                    } catch (error) {
+                        if (error instanceof SyntaxError) {
+                            localStorage.removeItem(quizStorageKey);
+                        } else {
+                            throw error;
+                        }
+                    }
+                }
+            } catch (error) {
+                document.getElementById("questionList").textContent =
+                    "Unable to load the quiz. Please refresh and try again.";
+                console.error(error);
+                return;
             }
 
             if (
@@ -506,7 +539,23 @@
         }
 
 
-        function saveQuiz() {
+        async function saveQuestionsToServer() {
+            const response = await fetch(quizApiUrl, {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ questions })
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to save the quiz.");
+            }
+        }
+
+        async function saveQuiz() {
 
             if (questions.length === 0) {
 
@@ -518,15 +567,13 @@
             }
 
 
-            localStorage.setItem(
-                quizStorageKey,
-                JSON.stringify(questions)
-            );
-
-            alert(
-                "Quiz saved successfully! ✅"
-            );
-
+            try {
+                await saveQuestionsToServer();
+                localStorage.removeItem(quizStorageKey);
+                alert("Quiz saved successfully! ✅");
+            } catch (error) {
+                alert(error.message);
+            }
         }
 
         loadQuestions();
